@@ -1,0 +1,1024 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Thor Kitchen — Informe de redes sociales</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<style>
+  :root{
+    /* Metricool palette — FIXED. Do not edit these tokens; colors are not customizable. */
+    --bg:#FAFAFB; --surface:#FFFFFF;
+    --text:#2D1A29; --muted:#6B7280; --faint:#9CA3AF;
+    --border:#ECECEF; --border-strong:#E2E2E6;
+    --shadow:0 1px 2px rgba(16,24,40,0.04), 0 1px 3px rgba(16,24,40,0.06);
+    --shadow-sm:0 1px 2px rgba(16,24,40,0.05);
+    --radius:14px; --radius-sm:10px;
+    --accent:#F87FDD; --accent-mid:#F9B8EA; --accent-dark:#2D1A29; --accent-tint:#FDF0F8;
+    --active-bg:#F3FFB2; --active-line:#E7FF56;  /* selected/active (brand Yellow) */
+    --gender-m:#AFD9F5; --gender-f:#3D7DBF;  /* Audience section: fixed gender-bar colors, not tied to per-network color */
+    --geo-bar:#1F9E89;  /* Audience section: cities/countries bar color */
+  }
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+  body{font-family:'Plus Jakarta Sans',system-ui,sans-serif;background:var(--bg);color:var(--text);-webkit-font-smoothing:antialiased;}
+
+  /* SIDEBAR */
+  .sidebar{position:fixed;left:0;top:0;height:100vh;width:232px;background:var(--surface);border-right:1px solid var(--border);display:flex;flex-direction:column;z-index:100;}
+  .sidebar-brand{padding:26px 22px 18px;border-bottom:1px solid var(--border);display:flex;align-items:center;}
+  .brand-logo{max-width:160px;max-height:34px;width:auto;object-fit:contain;display:block;}  /* the brand mark, embedded as a base64 data URI (Metricool's by default, the user's when theme.logo is set) */
+  .sidebar-nav{flex:1;padding:14px 0;}
+  .nav-item{display:block;padding:9px 22px;font-size:12.5px;font-weight:500;color:var(--muted);border-left:2px solid transparent;cursor:pointer;text-decoration:none;transition:all .15s;}
+  .nav-item:hover{color:var(--text);background:rgba(45,26,41,0.03);}
+  .nav-item.active{color:var(--accent-dark);background:var(--active-bg);border-left:2px solid var(--active-line);}
+  .sidebar-actions{padding:14px 18px;display:flex;flex-direction:column;gap:8px;border-top:1px solid var(--border);}
+  .dl-btn{display:flex;align-items:center;justify-content:center;gap:6px;padding:9px 12px;border-radius:9px;font-size:11.5px;font-weight:600;font-family:inherit;cursor:pointer;border:1px solid var(--border-strong);background:var(--surface);color:var(--text);transition:all .15s;}
+  .dl-btn:hover{background:#F1F1F3;}
+  .dl-btn.primary{background:var(--text);color:#fff;border-color:var(--text);}
+  .dl-btn.primary:hover{opacity:.9;}
+  .sidebar-footer{padding:16px 22px;border-top:1px solid var(--border);font-size:10px;color:var(--faint);line-height:1.5;}
+
+  /* MAIN */
+  .main{margin-left:232px;min-height:100vh;background:var(--bg);}
+  .inner{max-width:920px;margin:0 auto;padding:40px 44px 96px;}
+
+  /* MOBILE SIDEBAR DRAWER — same menu, but off-canvas + toggled on narrow screens
+     instead of permanently splitting the viewport in two. Base (always-on) rules
+     for the toggle button/backdrop live here; the actual @media override block is
+     placed at the END of this stylesheet (see MOBILE OVERRIDES below) so it wins
+     the cascade against every later same-specificity rule it needs to touch
+     (.report-title, .kpi-grid-N, etc.) — placing it here instead would get silently
+     undone by those rules, since CSS resolves equal-specificity ties by source order. */
+  .sidebar-toggle{display:none;position:fixed;top:14px;left:14px;z-index:210;width:38px;height:38px;border-radius:9px;background:var(--surface);border:1px solid var(--border-strong);align-items:center;justify-content:center;cursor:pointer;box-shadow:var(--shadow-sm);font-size:17px;line-height:1;color:var(--text);}
+  .sidebar-backdrop{display:none;position:fixed;inset:0;background:rgba(45,26,41,0.35);z-index:90;}
+
+  /* HEADERS */
+  .report-header{margin-bottom:40px;}
+  .report-brand{font-size:12px;font-weight:600;color:var(--accent-dark);letter-spacing:0.02em;margin-bottom:8px;}
+  .report-title{font-size:27px;font-weight:700;letter-spacing:-0.025em;margin-bottom:7px;}
+  .report-sub{font-size:13.5px;color:var(--muted);}
+  .section-block{margin-bottom:52px;}
+  .section-eyebrow{font-size:12px;font-weight:600;color:var(--accent-dark);letter-spacing:0.09em;text-transform:uppercase;margin-bottom:6px;}
+  .section-title{font-size:19px;font-weight:600;letter-spacing:-0.02em;margin-bottom:5px;}
+  .section-sub{font-size:13px;color:var(--muted);line-height:1.5;margin-bottom:22px;}
+  .subsection-label{font-size:14px;font-weight:600;color:var(--text);margin-bottom:12px;letter-spacing:-0.01em;}
+  .group-sublabel{font-size:10px;font-weight:600;color:var(--faint);text-transform:uppercase;letter-spacing:0.06em;margin:14px 0 8px;}
+
+  /* NETWORK HEADING (dot in network color + name) */
+  .net-head{display:flex;align-items:center;gap:9px;margin-bottom:14px;}
+  .net-dot{width:10px;height:10px;border-radius:3px;flex-shrink:0;}
+  .net-name{font-size:15px;font-weight:600;letter-spacing:-0.01em;color:var(--text);}
+  .net-ig{background:#9C1A6A;} .net-tk{background:#1A1A18;} .net-li{background:#0A66C2;} .net-fb{background:#1877F2;}
+  .net-yt{background:#FF0000;} .net-x{background:#1A1A18;} .net-th{background:#1A1A18;} .net-pi{background:#E60023;}
+
+  /* KPI CARDS */
+  .kpi-grid{display:grid;gap:12px;}
+  .kpi-grid-6{grid-template-columns:repeat(6,1fr);}
+  .kpi-grid-5{grid-template-columns:repeat(5,1fr);}
+  .kpi-grid-4{grid-template-columns:repeat(4,1fr);}
+  .kpi-grid-3{grid-template-columns:repeat(3,1fr);}
+  .kpi-card{border-radius:var(--radius-sm);padding:14px 16px;background:var(--surface);border:1px solid var(--border);}
+  .kpi-card.primary{box-shadow:var(--shadow-sm);}
+  .kpi-label{font-size:10px;font-weight:600;color:var(--faint);text-transform:uppercase;letter-spacing:0.05em;margin-bottom:7px;}
+  .kpi-value{font-size:20px;font-weight:600;color:var(--text);letter-spacing:-0.02em;}
+  .kpi-qual{font-size:9px;font-weight:600;color:var(--faint);text-transform:uppercase;letter-spacing:0.05em;margin-top:5px;}  /* "total" / "avg" qualifier under each Overview KPI value */
+  .kpi-delta{display:inline-block;margin-left:5px;padding:1px 6px;border-radius:6px;font-size:10px;font-weight:700;vertical-align:middle;color:var(--text);}  /* period-over-period change; optional, only present when a compare window was requested */
+  .kpi-delta.up{background:#D0E9D7;}    /* brand Light Green — same tint as .ic-good */
+  .kpi-delta.down{background:#FFC3A1;}  /* brand Light Orange — same tint as .ic-improve */
+  .kpi-delta.flat{background:var(--border);}
+  .note-1post{font-size:11px;color:var(--accent-dark);margin-top:8px;}
+
+  /* INSIGHT / HIGHLIGHT CARDS */
+  .insight-cards{display:grid;gap:12px;margin-top:6px;}
+  .insight-card{background:var(--surface);border:1px solid var(--border);box-shadow:var(--shadow-sm);border-radius:var(--radius);padding:16px;font-size:13px;line-height:1.6;color:var(--text);}
+  .insight-card ul{margin:0;padding-left:16px;} .insight-card li{margin-bottom:7px;} .insight-card li:last-child{margin-bottom:0;}
+  .hl-label{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:0.04em;margin-bottom:10px;}
+  .hl-good,.hl-improve{color:var(--text);}  /* Deep Purple labels for accessibility — meaning carried by text + ✓/⚠ glyph + card tint, not color */
+  .insight-card.ic-good{background:#D0E9D7;border-color:#AFD7BC;box-shadow:none;}     /* brand Light Green */
+  .insight-card.ic-improve{background:#FFC3A1;border-color:#F6AC82;box-shadow:none;}  /* brand Light Orange */
+
+  /* TABS — three independent systems (week / month / competitors) */
+  .tab-bar,.ctab-bar{display:flex;gap:4px;margin-bottom:22px;border-bottom:1px solid var(--border);}
+  .tab-btn{padding:9px 16px;font-size:13.5px;font-weight:500;color:var(--muted);border:none;background:none;cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px;transition:all .15s;}
+  .tab-btn:hover{color:var(--text);}
+  .tab-btn.active{color:var(--accent-dark);border-bottom:2px solid var(--active-line);}
+  .tab-panel,.comp-panel{display:none;} .tab-panel.active,.comp-panel.active{display:block;}
+
+  /* MACRO KPI ROW (Section 2) */
+  .macro-row{display:grid;gap:12px;margin-bottom:18px;border-radius:var(--radius);padding:18px;border:1px solid;}
+  .macro-ig{background:#FCE3F3;border-color:#F5A8D8;}
+  .macro-tk{background:#E7E4DD;border-color:#C8C4BC;}
+  .macro-li{background:#D2E7F4;border-color:#8BBEDD;}
+  .macro-fb{background:#D6E2FB;border-color:#A8C4F8;}
+  .macro-yt{background:#FDE7E5;border-color:#F3A6A2;}
+  .macro-x{background:#E7E4DD;border-color:#C8C4BC;}
+  .macro-th{background:#E7E4DD;border-color:#C8C4BC;}
+  .macro-pi{background:#FBE0E4;border-color:#F0A6B4;}
+  .macro-kpi .kpi-label{color:rgba(45,26,41,0.5);}
+  .macro-kpi .kpi-value{font-size:23px;font-weight:700;}
+
+  /* CHART */
+  .chart-wrap{background:var(--surface);border-radius:var(--radius);padding:20px;border:1px solid var(--border);box-shadow:var(--shadow-sm);margin-bottom:24px;}
+  .metric-tabs{display:flex;gap:6px;margin-bottom:18px;flex-wrap:wrap;}
+  .metric-tab-btn{padding:5px 13px;border-radius:8px;font-size:11px;font-weight:500;color:var(--muted);background:#F1F1F3;border:none;cursor:pointer;transition:all .15s;}
+  .metric-tab-btn:hover{color:var(--text);}
+  .metric-tab-btn.active{background:var(--text);color:#fff;}
+  canvas{max-height:260px;}
+  .chart-caption{font-size:11px;color:var(--faint);margin-top:12px;text-align:center;}
+
+  /* POST TILES (3-up grid) */
+  .post-grid{display:block;}  /* full-width stacked cards (reads as a ranked list) */
+  .post-card{background:var(--surface);border-radius:var(--radius);padding:16px;margin-bottom:10px;border:1px solid var(--border);box-shadow:var(--shadow-sm);display:flex;gap:14px;}
+  .post-card-media{flex:0 0 96px;width:96px;height:96px;border-radius:10px;overflow:hidden;background:var(--bg);}
+  .post-card-media img{width:100%;height:100%;object-fit:cover;display:block;}
+  .post-card-body{flex:1;min-width:0;}
+  .post-card-top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:9px;}
+  .post-meta{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+  .type-badge{padding:3px 9px;border-radius:7px;font-size:10px;font-weight:600;background:#F1F1F3;color:var(--text);border:1px solid var(--border-strong);}
+  .post-date{font-size:11px;color:var(--muted);}
+  .top-metric-badge{padding:3px 9px;border-radius:7px;font-size:10px;font-weight:600;background:var(--active-bg);color:var(--accent-dark);border:1px solid var(--active-line);line-height:1.35;}  /* highlight = brand Yellow */
+  .post-link{font-size:11px;color:#596CF2;text-decoration:none;font-weight:600;white-space:nowrap;}  /* brand Blue (link accent) */
+  .post-link:hover{color:#3D4FC4;text-decoration:underline;}
+  .post-content{font-size:13px;color:var(--text);line-height:1.5;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin-bottom:10px;}
+  .post-stats{display:flex;gap:18px;flex-wrap:wrap;}
+  .post-stat{font-size:12px;color:var(--muted);}
+  .post-stat span{font-weight:600;color:var(--text);}
+
+  /* INSIGHTS BOX (per-network colored) */
+  .insights-box{border-radius:var(--radius);padding:18px;margin-top:18px;border:1px solid;}
+  .insights-box-ig{background:#FCE3F3;border-color:#F5A8D8;}
+  .insights-box-tk{background:#E7E4DD;border-color:#C8C4BC;}
+  .insights-box-li{background:#D2E7F4;border-color:#8BBEDD;}
+  .insights-box-fb{background:#D6E2FB;border-color:#A8C4F8;}
+  .insights-box-yt{background:#FDE7E5;border-color:#F3A6A2;}
+  .insights-box-x{background:#E7E4DD;border-color:#C8C4BC;}
+  .insights-box-th{background:#E7E4DD;border-color:#C8C4BC;}
+  .insights-box-pi{background:#FBE0E4;border-color:#F0A6B4;}
+  .insights-box-ads{background:var(--surface);border-color:var(--border-strong);}
+  .insights-box ul{list-style:none;padding:0;}
+  .insights-box li{font-size:13px;color:var(--text);line-height:1.6;padding:5px 0 5px 16px;position:relative;}
+  .insights-box li::before{content:"";position:absolute;left:0;top:12px;width:5px;height:5px;border-radius:50%;background:var(--text);opacity:0.45;}
+
+  /* COMPETITOR TABLE (and any other wide data table — Ads campaigns/products) */
+  .table-wrap{overflow-x:auto;border-radius:var(--radius);}  /* wide tables scroll within their own box instead of blowing out the page width */
+  .comp-table{width:100%;min-width:640px;border-collapse:separate;border-spacing:0;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow-sm);overflow:hidden;}
+  .comp-table th{font-size:10px;font-weight:600;color:var(--faint);text-transform:uppercase;letter-spacing:0.05em;padding:11px 14px;text-align:left;border-bottom:1px solid var(--border);}
+  .comp-table td{font-size:13px;color:var(--text);padding:11px 14px;border-bottom:1px solid var(--border);}
+  .comp-table tr.own-row td{background:var(--active-bg);color:var(--accent-dark);font-weight:600;}  /* highlight = brand Yellow */
+  .comp-table tr:last-child td{border-bottom:none;}
+  .comp-link{color:inherit;text-decoration:none;}                 /* hover-reveal: name stays calm */
+  .comp-link:hover{color:#596CF2;text-decoration:underline;}      /* brand Blue link on hover */
+  .comp-note{font-size:11px;color:var(--faint);margin-top:10px;}
+
+  /* RECOMMENDATIONS */
+  .rec-card{background:var(--surface);border-radius:var(--radius);padding:20px;margin-bottom:12px;border:1px solid var(--border);box-shadow:var(--shadow-sm);}
+  .rec-top{display:flex;align-items:center;gap:9px;margin-bottom:9px;flex-wrap:wrap;}
+  .platform-badge{display:inline-flex;align-items:center;gap:6px;padding:4px 11px;border-radius:8px;font-size:10px;font-weight:600;letter-spacing:0.02em;}
+  .badge-ig{background:#FDE8F4;color:#9C1A6A;border:1px solid #F5A8D8;}
+  .badge-tk{background:#F1F1EE;color:#1A1A18;border:1px solid rgba(26,26,24,0.22);}
+  .badge-li{background:#E8F3FA;color:#0A66C2;border:1px solid #8BBEDD;}
+  .badge-fb{background:#E8F0FE;color:#1877F2;border:1px solid #A8C4F8;}
+  .badge-yt{background:#FDE7E5;color:#C4302B;border:1px solid #F3A6A2;}
+  .badge-x{background:#F1F1EE;color:#1A1A18;border:1px solid rgba(26,26,24,0.22);}
+  .badge-th{background:#F1F1EE;color:#1A1A18;border:1px solid rgba(26,26,24,0.22);}
+  .badge-pi{background:#FBE0E4;color:#B4001E;border:1px solid #F0A6B4;}
+  .rec-title{font-size:15px;font-weight:600;color:var(--text);letter-spacing:-0.01em;}
+  .data-chip{padding:3px 10px;border-radius:7px;font-size:10px;font-weight:600;background:#F1F1F3;color:var(--muted);border:1px solid var(--border-strong);}
+  .rec-body{font-size:13px;color:var(--text);line-height:1.65;margin-bottom:9px;}
+  .rec-idea{font-size:13px;color:var(--text);line-height:1.65;}
+  .rec-idea strong{color:var(--accent-dark);}
+
+  /* AUDIENCE (Público) — age/gender bars + top cities/countries, per network */
+  .aud-grid{display:grid;grid-template-columns:1fr 1.4fr;gap:20px;margin-bottom:20px;}
+  .aud-card{background:var(--surface);border-radius:var(--radius);padding:18px;border:1px solid var(--border);box-shadow:var(--shadow-sm);}
+  .aud-followers-value{font-size:26px;font-weight:700;letter-spacing:-0.02em;margin:4px 0 2px;}
+  .aud-legend{display:flex;gap:16px;margin-top:14px;font-size:12px;color:var(--muted);}
+  .aud-legend span{display:inline-flex;align-items:center;gap:6px;}
+  .aud-legend i{width:9px;height:9px;border-radius:3px;display:inline-block;}
+  .aud-legend .dot-m{background:var(--gender-m);} .aud-legend .dot-f{background:var(--gender-f);}
+  .aud-bars{display:flex;align-items:flex-end;gap:14px;height:140px;margin:18px 0 8px;padding:0 4px;}
+  .aud-bar-group{display:flex;flex-direction:column;align-items:center;flex:1;height:100%;justify-content:flex-end;}
+  .aud-bar-pair{display:flex;align-items:flex-end;gap:3px;height:100%;width:100%;justify-content:center;}
+  .aud-bar{width:16px;border-radius:4px 4px 0 0;min-height:2px;}
+  .aud-bar.m{background:var(--gender-m);} .aud-bar.f{background:var(--gender-f);}
+  .aud-bar-age{font-size:10.5px;color:var(--muted);margin-top:8px;white-space:nowrap;}
+  .aud-note{font-size:11px;color:var(--faint);margin-top:10px;line-height:1.5;}
+  .aud-list{margin-top:2px;}
+  .aud-list-title{font-size:11px;font-weight:600;color:var(--faint);text-transform:uppercase;letter-spacing:0.05em;margin:16px 0 10px;}
+  .aud-list-title:first-child{margin-top:0;}
+  .aud-row{display:flex;align-items:center;gap:10px;margin-bottom:9px;}
+  .aud-row-label{font-size:12.5px;color:var(--text);flex:0 0 132px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .aud-row-track{flex:1;height:8px;background:var(--bg);border-radius:4px;overflow:hidden;}
+  .aud-row-fill{height:100%;background:var(--geo-bar);border-radius:4px;}
+  .aud-row-pct{font-size:12px;color:var(--muted);flex:0 0 42px;text-align:right;}
+
+  /* MOBILE OVERRIDES — kept last on purpose (see note above the .sidebar-toggle
+     base rules): must out-cascade every same-specificity rule above it. */
+  @media (max-width:640px){
+    .sidebar-toggle{display:flex;}
+    .sidebar{transform:translateX(-100%);transition:transform .22s ease;box-shadow:0 0 0 9999px transparent;}
+    .sidebar.open{transform:translateX(0);box-shadow:var(--shadow-sm);}
+    .sidebar-backdrop.open{display:block;}
+    .main{margin-left:0;}
+    .inner{padding:74px 18px 64px;}
+    .report-title{font-size:23px;}
+    .kpi-grid-4,.kpi-grid-5,.kpi-grid-6{grid-template-columns:repeat(2,1fr);}
+    .aud-grid{grid-template-columns:1fr;}
+  }
+
+  /* PRINT / PDF */
+  body.printing .tab-bar,body.printing .ctab-bar,body.printing .metric-tabs{display:none;}
+  body.printing .tab-panel,body.printing .comp-panel{display:block;margin-bottom:10px;}
+  @media print{
+    body{-webkit-print-color-adjust:exact;print-color-adjust:exact;background:#fff;}
+    .sidebar,.sidebar-toggle,.sidebar-backdrop{display:none;} .main{margin-left:0;} .inner{max-width:none;padding:24px 28px;}
+    .tab-bar,.ctab-bar,.metric-tabs{display:none !important;}
+    .tab-panel,.comp-panel{display:block !important;}
+    .post-card,.kpi-card,.macro-row,.insight-card,.rec-card,.chart-wrap,.comp-table,.aud-card{break-inside:avoid;box-shadow:none;}
+  }
+
+  /* --- secciones añadidas: plan del mes, TikTok y aclaración de pauta --- */
+  .ide-change { font-size:13px;color:var(--text);line-height:1.62;background:var(--active-bg);border:1px solid var(--active-line);border-radius:var(--radius-sm);padding:14px 16px;margin:0 0 16px; }
+  .ide-cal { display:flex;flex-direction:column;gap:10px;margin-bottom:26px; }
+  .ide-cal-row { display:grid;grid-template-columns:70px 92px minmax(0,1.5fr) minmax(0,1fr) 150px;gap:14px;align-items:center;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-sm);padding:13px 16px;box-shadow:var(--shadow-sm); }
+  .ide-date { font-size:13.5px;font-weight:700;color:var(--accent-dark);line-height:1.25; }
+  .ide-date small { display:block;font-size:10.5px;font-weight:600;color:var(--faint);text-transform:uppercase;letter-spacing:.06em; }
+  .ide-piece { font-size:13.5px;font-weight:600;color:var(--text);line-height:1.4; }
+  .ide-piece small { display:block;font-size:11.5px;font-weight:500;color:var(--muted);margin-top:3px; }
+  .ide-role { font-size:12px;color:var(--muted);line-height:1.45; }
+  .ide-fmt { display:inline-block;padding:4px 10px;border-radius:7px;font-size:10.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;text-align:center;border:1px solid;white-space:nowrap; }
+  .ide-fmt-reel { background:#FCE3F3;border-color:#F5A8D8;color:#7A2E5C; }
+  .ide-fmt-car  { background:#D6E2FB;border-color:#A8C4F8;color:#24457F; }
+  .ide-fmt-tk   { background:#EDEDEA;border-color:#C9C7BF;color:#45443F; }
+  .ide-chip { padding:3px 10px;border-radius:7px;font-size:10.5px;font-weight:600;border:1px solid;white-space:nowrap;justify-self:start; }
+  .ide-chip-done { background:#EAF7EF;border-color:#B7E0C6;color:#1F7A44; }
+  .ide-chip-swap { background:#EEF1FE;border-color:#C5CDF9;color:#3346B8; }
+  .ide-chip-hold { background:#FFF6E5;border-color:#F3D9A2;color:#8A5A12; }
+  .ide-chip-off  { background:#F1F1F3;border-color:var(--border-strong);color:var(--muted); }
+  .ide-grid { display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:22px; }
+  .ide-block { background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-sm);padding:15px 17px;box-shadow:var(--shadow-sm); }
+  .ide-block.full { grid-column:1 / -1; }
+  .ide-block-l { font-size:10.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--faint);margin-bottom:7px; }
+  .ide-block p { font-size:13px;line-height:1.62;color:var(--text);margin:0 0 8px; }
+  .ide-block p:last-child { margin-bottom:0; }
+  .bd-note { background:#FFF6E5;border:1px solid #F3D9A2;border-radius:var(--radius-sm);padding:16px 18px;margin-top:22px; }
+  .bd-note .bd-t { font-size:13.5px;font-weight:700;color:#8A5A12;margin-bottom:6px; }
+  .bd-note p { font-size:13px;line-height:1.62;color:var(--text);margin:0 0 12px; }
+  .bd-kpis { display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px; }
+  .bd-kpis div { background:#fff;border:1px solid #F3D9A2;border-radius:10px;padding:10px 12px; }
+  .bd-kpis b { display:block;font-size:17px;color:var(--text); }
+  .bd-kpis span { font-size:11px;color:var(--muted); }
+  @media (max-width:1080px){ .ide-cal-row { grid-template-columns:1fr;gap:6px; } .ide-grid { grid-template-columns:1fr; } .bd-kpis { grid-template-columns:1fr 1fr; } }
+</style>
+</head>
+<body>
+
+<button class="sidebar-toggle" onclick="toggleSidebar()" aria-label="Menu">☰</button>
+<div class="sidebar-backdrop" onclick="closeSidebar()"></div>
+
+<nav class="sidebar">
+  <div class="sidebar-brand">
+    <img class="brand-logo" src="data:image/svg+xml;base64,PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0iVVRGLTgiPz4KPHN2ZyBpZD0iQ2FwYV8xIiBkYXRhLW5hbWU9IkNhcGEgMSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIiB2aWV3Qm94PSIwIDAgMTgwNC40OSA1MjMuODEiPgogIDxkZWZzPgogICAgPHN0eWxlPgogICAgICAuY2xzLTEgewogICAgICAgIGZpbGwtcnVsZTogZXZlbm9kZDsKICAgICAgfQogICAgPC9zdHlsZT4KICA8L2RlZnM+CiAgPHBhdGggY2xhc3M9ImNscy0xIiBkPSJNODUzLjY3LDE3Ny4xNWMxLjM1LTI3LjIxLDYuMzItNTAuOTgsMTQuNDUtNzEuNDQsOS45My0yNC42NiwyMy45Mi00NC44LDQxLjk0LTYwLjQ1LDE4LjA1LTE1LjY1LDM5LjU0LTI3LjA3LDY0LjgtMzQuNDQsMjUuMTItNy4yMSw1Mi45My0xMC44Miw4My40Ni0xMC44MnM1OC4zNCwzLjYxLDgzLjc3LDEwLjk4YzI1LjQxLDcuMzgsNDcuMDYsMTguOCw2NS4xMiwzNC40NCwxOC4wNSwxNS42NSwzMS44NywzNS43OSw0MS45NCw2MC40NSw4LjI3LDIwLjQ2LDEzLjA4LDQ0LjIsMTQuNDUsNzEuNDRoLTEwMy43N2MtMS4wNi0xMi40OC0zLjMyLTIzLjQ2LTYuNjEtMzMuMDctNC44MS0xMy45OS0xMS43My0yNS4yNi0yMC42LTM0LjEzLTguODctOC44Ny0xOS41NC0xNS4zNC0zMi4xOS0xOS40LTEyLjYyLTQuMDYtMjYuNjEtNi4xNS00MS45NC02LjE1cy0yOS40NywyLjEyLTQxLjk0LDYuMTVjLTEyLjYyLDQuMDYtMjMuMTUsMTAuNTMtMzEuODcsMTkuNC04LjczLDguODctMTUuNDgsMjAuMzEtMjAuMzEsMzQuMTMtMy4zMiw5LjYxLTUuNTUsMjAuNzQtNi42MSwzMy4wN2gtMTA0LjA2di0uMTRsLS4wMi0uMDJaTTEyNjMuNTksMjExLjg4Yy0xLjM1LDI3LjM4LTYuMTUsNTEuMjctMTQuNDUsNzEuNTgtOS45MywyNC41Mi0yMy45Miw0NC41Mi00MS45NCw2MC4xNC0xOC4wNSwxNS42NS0zOS43MSwyNy4wNy02NS4xMiwzNC40NC0yNS40MSw3LjIxLTUzLjM5LDEwLjk4LTgzLjc3LDEwLjk4cy01OC4zNC0zLjYxLTgzLjQ2LTEwLjk4Yy0yNS4xMi03LjIxLTQ2Ljc4LTE4LjgtNjQuOC0zNC40NHMtMzEuODctMzUuNjUtNDEuOTQtNjAuMTRjLTguMjctMjAuMzEtMTMuMDgtNDQuMi0xNC40NS03MS41OGgxMDMuNzdjMS4wNiwxMi40OCwzLjMyLDIzLjQ2LDYuNjEsMzMuMDcsNC44MSwxMy45OSwxMS41OSwyNS4yNiwyMC4zMSwzNC4xMyw4LjczLDguODcsMTkuNCwxNS4zNCwzMS44NywxOS40LDEyLjYyLDQuMDYsMjYuNjEsNi4xNSw0MS45NCw2LjE1czI5LjQ3LTIuMTIsNDEuOTQtNi4xNWMxMi42Mi00LjA2LDIzLjMyLTEwLjUzLDMyLjE5LTE5LjRzMTUuNzktMjAuMzEsMjAuNi0zNC4xM2MzLjMyLTkuNjEsNS41NS0yMC43NCw2LjYxLTMzLjA3aDEwNC4wOFoiLz4KICA8cGF0aCBjbGFzcz0iY2xzLTEiIGQ9Ik0xNzczLjE5LDQwNi40OWM4LjU4LDAsMTYuMzksMy40NiwyMi4xMSw5LjE4LDUuNzIsNS43Miw5LjE4LDEzLjUzLDkuMTgsMjIuMTFzLTMuNDYsMTYuMzktOS4xOCwyMi4xMWMtNS43Miw1LjcyLTEzLjUzLDkuMTgtMjIuMTEsOS4xOHMtMTYuNTQtMy40Ni0yMi4xMS05LjE4Yy01LjcyLTUuNzItOS4xOC0xMy41My05LjE4LTIyLjExczMuNDYtMTYuMzksOS4xOC0yMi4xMWM1LjU1LTUuNzIsMTMuMzktOS4xOCwyMi4xMS05LjE4aDBaTTE3OTEuNjgsNDE5LjI1Yy00LjgxLTQuNjYtMTEuMjctNy42Ny0xOC40OC03LjY3cy0xMy44NSwyLjg2LTE4LjQ4LDcuNjdjLTQuNjYsNC44MS03LjY3LDExLjI3LTcuNjcsMTguNDhzMywxMy44NSw3LjY3LDE4LjQ4YzQuNjYsNC42NiwxMS4yNyw3LjY3LDE4LjQ4LDcuNjdzMTMuODUtMi44NiwxOC40OC03LjY3YzQuNjYtNC44MSw3LjY3LTExLjI3LDcuNjctMTguNDhzLTMtMTMuODUtNy42Ny0xOC40OFoiLz4KICA8cGF0aCBjbGFzcz0iY2xzLTEiIGQ9Ik0xNzU4LjQ2LDQ1Ni44NHYtMzguMTloMTYuOTljMy40NiwwLDYuMDEuMzEsNy44MSwxLjA2czMuMTUsMS45NSw0LjIxLDMuNjFjMS4wNiwxLjgsMS42NiwzLjYxLDEuNjYsNS43MiwwLDIuNzItLjkxLDQuOTUtMi43Miw2LjkyLTEuOCwxLjgtNC41MiwzLTguMTIsMy42MSwxLjM1LjYsMi40LDEuMiwzLDEuOTUsMS41MSwxLjM1LDIuODYsMyw0LjIxLDUuMTJsNi4xNSw5Ljc4aDBsLS42LjZoLTUuMjZsLTUuMTItNy45OGMtMS41MS0yLjI2LTIuNzItNC4wNi0zLjYxLTUuMjZzLTEuOC0yLjEyLTIuNTUtMi41NWMtLjc1LS40Ni0xLjUxLS45MS0yLjI2LTEuMDYtLjYtLjE0LTEuNTEtLjE0LTIuODYtLjE0aC01Ljg2djE2Ljk5aC01LjEydi0uMTRsLjA1LS4wMlpNMTc2My40MSw0MzUuNWgxMC44MmMyLjI2LDAsNC4wNi0uMzEsNS40MS0uNzVzMi4yNi0xLjIsMy0yLjI2LDEuMDYtMi4yNiwxLjA2LTMuNDZjMC0xLjgtLjYtMy4zMi0xLjk1LTQuNTJzLTMuNDYtMS44LTYuMTUtMS44aC0xMi4xOXYxMi43OWgwWiIvPgogIDxwYXRoIGNsYXNzPSJjbHMtMSIgZD0iTTUyMC42MSwxMzMuNGgxNzMuOThWMTcuNzZjMC02LjAxLDQuOTUtMTAuODIsMTAuODItMTAuODJoODcuMDZjNi4wMSwwLDEwLjgyLDQuOTUsMTAuODIsMTAuODJ2MzU0LjQyYzAsNi4wMS00Ljk1LDEwLjgyLTEwLjgyLDEwLjgyaC04Ny4wNmMtNi4wMSwwLTEwLjgyLTQuOTUtMTAuODItMTAuODJ2LTE1NC4xMmgtMTI2LjMxYy0yMy43NSwwLTQ3LjY2LDIyLjExLTQ3LjY2LDQzLjQ2djExMC44M2MwLDYuMDEtNC45NSwxMC44Mi0xMC44MiwxMC44MmgtODcuMDZjLTYuMDEsMC0xMC44Mi00Ljk1LTEwLjgyLTEwLjgyVjE3Ljc2YzAtNi4wMSw0Ljk1LTEwLjgyLDEwLjgyLTEwLjgyaDg3LjA2YzYuMDEsMCwxMC44Miw0Ljk1LDEwLjgyLDEwLjgydjExNS42NFoiLz4KICA8cGF0aCBjbGFzcz0iY2xzLTEiIGQ9Ik0xNzA5LjU5LDM4Mi43MWgtOTMuNTNjLTIyLjExLDAtMjIuMTEuOTEtMzUuNDgtMTUuMTlsLTE0OS40Ni0xNzYuNTNjLTMuMTUtMy42MS00LjA2LTYuMzItMS4wNi05LjYxLDMtMy4xNSw3LjIxLTQuODEsMTIuNzktNC44MWg4MS41MWM4OS4wMSwwLDExMi4xOC05NC43MywwLTk0LjczaC0xMDEuOHYyOTAuMjJjMCw2LjAxLTQuOTUsMTAuODItMTAuODIsMTAuODJoLTg2LjkyYy02LjAxLDAtMTAuODItNC45NS0xMC44Mi0xMC44MlYxNy43NmMwLTYuMDEsNC45NS0xMC44MiwxMC44Mi0xMC44MmgyMjkuNDZjMjIuMjYsMCw0MywyLjU1LDYyLjExLDcuNjcsMTM1Ljc4LDM2LjM5LDExOS4xLDIwNC41MS0xOC45NCwyMjMuMTYsNDAsNDYuMDEsODEuMiw4NC4zNywxMjEuMTksMTMwLjM4LDguMTIsOS4zMywxNC43MywxNC41OS05LjAxLDE0LjU5bC0uMDUtLjAyWiIvPgogIDxwYXRoIGNsYXNzPSJjbHMtMSIgZD0iTTMxLjYxLDUyMS44MWwtMTguOC0yNC44MXYyMy43NWMwLDEuMi0uOTEsMi4xMi0yLjEyLDIuMTJIMi4xMmMtMS4yLDAtMi4xMi0uOTEtMi4xMi0yLjEyaDB2LTU4Ljk0YzAtMS4yLjkxLTIuMTIsMi4xMi0yLjEyaDguNThjMS4yLDAsMi4xMi45MSwyLjEyLDIuMTJoMHYyMy4zMmwxOC44LTI0LjUyYy40Ni0uNiwxLjA2LS43NSwxLjY2LS43NWgxMS4xM2MxLjIsMCwyLjEyLjkxLDIuMTIsMi4xMiwwLC40Ni0uMTQsMS4wNi0uNDYsMS4zNWwtMjEuOTUsMjcuNTIsMjIuMTEsMjguNDFjLjc1LjkxLjYsMi4yNi0uNDYsMy0uNDYuMzEtLjkxLjQ2LTEuMzUuNDZoLTExLjEzYy0uNiwwLTEuMi0uMzEtMS42Ni0uOTFoLS4wMloiLz4KICA8cGF0aCBjbGFzcz0iY2xzLTEiIGQ9Ik0yODAuNjEsNTIwLjYxaDB2LTU5LjExYzAtMS4yLjkxLTIuMTIsMi4xMi0yLjEyaDguNThjMS4yLDAsMi4xMi45MSwyLjEyLDIuMTJoMHY1OC45NGMwLDEuMi0uOTEsMi4xMi0yLjEyLDIuMTJoLTguNThjLTEuMi4xNC0yLjEyLS43NS0yLjEyLTEuOTVoMFoiLz4KICA8cGF0aCBjbGFzcz0iY2xzLTEiIGQ9Ik01NDcuMzcsNTIwLjYxaDB2LTQ5LjAxaC0xNy43NGMtMS4yLDAtMi4xMi0uOTEtMi4xMi0yLjEyaDB2LTcuODFjMC0xLjIuOTEtMi4xMiwyLjEyLTIuMTJoNDguMTJjMS4yLDAsMi4xMi45MSwyLjEyLDIuMTJoMHY3LjgxYzAsMS4yLS45MSwyLjEyLTIuMTIsMi4xMmgtMTcuNTl2NDkuMDFjMCwxLjItLjkxLDIuMTItMi4xMiwyLjEyaC04LjU4Yy0xLjIsMC0yLjEyLS45MS0yLjEyLTIuMTJoLjAyWiIvPgogIDxwYXRoIGNsYXNzPSJjbHMtMSIgZD0iTTg2MS43OSw0NzcuOWwtLjc1LS43NS0xLjItMS4yYy0uNzUtLjkxLTEuOC0xLjY2LTMtMi41NS0uNi0uNDYtMS4yLS43NS0xLjk1LTEuMi0uNzUtLjMxLTEuNTEtLjc1LTIuNC0xLjA2cy0xLjY2LS40Ni0yLjU1LS42Yy0uOTEtLjE0LTEuOTUtLjE0LTMtLjE0LTEuMzUsMC0yLjcyLjE0LTQuMDYuNDYtMS4zNS4zMS0yLjU1LjYtMy43NSwxLjJzLTIuNCwxLjItMy40NiwxLjk1LTEuOTUsMS41MS0yLjg2LDIuNGMtLjkxLjkxLTEuNjYsMS45NS0yLjQsM3MtMS4zNSwyLjI2LTEuOCwzLjQ2LS45MSwyLjU1LTEuMiwzLjkyLS40NiwyLjcyLS40Niw0LjA2YzAsMS41MS4xNCwyLjg2LjQ2LDQuMjFoMGMuMzEsMS4zNS43NSwyLjcyLDEuMiwzLjkydi4xNGMuNiwxLjIsMS4yLDIuNCwxLjgsMy40Ni43NSwxLjA2LDEuNTEsMi4xMiwyLjQsM3MxLjk1LDEuOCwyLjg2LDIuNTVjMS4wNi43NSwyLjEyLDEuMzUsMy4zMiwxLjk1aDBjMS4yLjYsMi40LjkxLDMuNjEsMS4yLDEuMi4zMSwyLjU1LjQ2LDMuNzUuNDYsMS4zNSwwLDIuNzItLjE0LDQuMDYtLjQ2LDEuMzUtLjMxLDIuNTUtLjc1LDMuOTItMS4zNSwxLjM1LS42LDIuNC0xLjM1LDMuNjEtMi4yNiwxLjA2LS45MSwyLjEyLTEuOCwzLTMsLjQ2LS40NiwxLjA2LS43NSwxLjY2LS43NWgxMC42N2MxLjIsMCwyLjEyLjkxLDIuMTIsMi4xMiwwLC40Ni0uMTQuNzUtLjMxLDEuMi0xLjgsMy0zLjc1LDUuNTUtNi4wMSw3LjY3LTEuMDYsMS4wNi0yLjI2LDIuMTItMy40NiwyLjg2LTEuMi45MS0yLjQsMS42Ni0zLjc1LDIuMjYtMS4yLjYtMi41NSwxLjItMy45MiwxLjY2LTEuMi40Ni0yLjU1LjkxLTMuOTIsMS4yLTEuMzUuMzEtMi41NS40Ni0zLjkyLjZoMGMtMS4zNS4xNC0yLjU1LjMxLTMuNzUuMzEtMi4yNiwwLTQuMzUtLjE0LTYuNDctLjYtMi4xMi0uNDYtNC4yMS0xLjA2LTYuMTUtMS45NS0xLjk1LS45MS0zLjc1LTEuOTUtNS41NS0zLjE1aDBjLTEuNjYtMS4yLTMuMzItMi41NS00LjgxLTQuMDZzLTIuNzItMy4xNS0zLjkyLTQuODFjLTEuMi0xLjgtMi4xMi0zLjYxLTMtNS41NS0uOTEtMS45NS0xLjUxLTQuMDYtMS45NS02LjE1cy0uNi00LjM1LS42LTYuNDdjMC00LjY2LjkxLTguODcsMi41NS0xMi43OS45MS0xLjk1LDEuOTUtMy43NSwzLTUuNTUsMS4yLTEuNjYsMi41NS0zLjMyLDMuOTItNC44MSwxLjUxLTEuNTEsMy4xNS0yLjcyLDQuODEtMy45MnMzLjYxLTIuMTIsNS41NS0zaDBjMS45NS0uNzUsNC4wNi0xLjUxLDYuMTUtMS44LDIuMTItLjQ2LDQuMjEtLjYsNi40Ny0uNmgxLjk1Yy42LDAsMS4zNS4xNCwyLjEyLjE0Ljc1LjE0LDEuNTEuMTQsMi40LjMxLjc1LjE0LDEuNjYuMzEsMi40LjZoMGMuNzUuMTQsMS42Ni40NiwyLjU1Ljc1LjkxLjMxLDEuOC43NSwyLjU1LDEuMDYsMS44Ljc1LDMuNjEsMS44LDUuMjYsMy4xNWguMTRjMS4zNSwxLjA2LDIuNTUsMS45NSwzLjYxLDNoMGMxLjA2LDEuMDYsMS45NSwyLjEyLDIuNzIsMywuNi45MSwxLjM1LDEuOCwxLjgsMi43Mi42LjkxLDEuMDYsMS42NiwxLjM1LDIuMjYuNiwxLjA2LjE0LDIuMjYtLjc1LDIuODYtLjMxLjE0LS43NS4zMS0xLjA2LjMxaC0xMC4zOGMtLjMxLjE0LS45MS0uMTQtMS4yLS43NXYtLjEyWiIvPgogIDxwYXRoIGNsYXNzPSJjbHMtMSIgZD0iTTExNDguNTUsNTIwLjYxaDB2LTIzLjZoLTI1LjcydjIzLjZjMCwxLjItLjkxLDIuMTItMi4xMSwyLjEyaC04LjU4Yy0xLjIsMC0yLjExLS45MS0yLjExLTIuMTJoMHYtNTguOTRjMC0xLjIuOTEtMi4xMiwyLjExLTIuMTJoOC41OGMxLjIsMCwyLjExLjkxLDIuMTEsMi4xMmgwdjIzLjMyaDI1Ljcydi0yMy4zMmMwLTEuMi45MS0yLjEyLDIuMTEtMi4xMmg4LjU4YzEuMiwwLDIuMTEuOTEsMi4xMSwyLjEyaDB2NTguOTRjMCwxLjItLjkxLDIuMTItMi4xMSwyLjEyaC04LjU4Yy0xLjA2LDAtMi4xMS0uOTEtMi4xMS0yLjEyaDBaIi8+CiAgPHBhdGggY2xhc3M9ImNscy0xIiBkPSJNMTM5NS42LDUyMC42MWgwdi01OS4xMWMwLTEuMi45MS0yLjEyLDIuMTEtMi4xMmgzNy40NWMxLjIsMCwyLjExLjkxLDIuMTEsMi4xMmgwdjcuODFjMCwxLjItLjkxLDIuMTItMi4xMSwyLjEyaC0yNi43OHYxMy4yNGgyNi43OGMxLjIsMCwyLjExLjkxLDIuMTEsMi4xMmgwdjcuODFjMCwxLjItLjkxLDIuMTItMi4xMSwyLjEyaC0yNi43OHYxMy42OGgyNi43OGMxLjIsMCwyLjExLjkxLDIuMTEsMi4xMmgwdjcuODFjMCwxLjItLjkxLDIuMTItMi4xMSwyLjEyaC0zNy40NWMtMS4yLjMxLTIuMTEtLjYtMi4xMS0xLjh2LS4wMloiLz4KICA8cGF0aCBjbGFzcz0iY2xzLTEiIGQ9Ik0xNzA5LjU5LDUyMS42N2wtMjUuNDEtMzkuNzF2MzguNjVjMCwxLjItLjkxLDIuMTItMi4xMSwyLjEyaC04LjU4Yy0xLjIsMC0yLjExLS45MS0yLjExLTIuMTJoMHYtNTguOTRjMC0xLjIuOTEtMi4xMiwyLjExLTIuMTJoOS4zM2MuNzUsMCwxLjUxLjQ2LDEuOCwxLjJsMjQuOTUsMzguOTR2LTM4LjA1YzAtMS4yLjkxLTIuMTIsMi4xMS0yLjEyaDguNThjMS4yLDAsMi4xMS45MSwyLjExLDIuMTJoMHY1OC45NGMwLDEuMi0uOTEsMi4xMi0yLjExLDIuMTJoLTguODdjLS43NSwwLTEuMzUtLjQ2LTEuOC0xLjA2di4wMloiLz4KICA8cGF0aCBjbGFzcz0iY2xzLTEiIGQ9Ik0zMzcuOTEsMTIuMzVsMTMuOTksMy45MmM0LjIxLDEuMiw3Ljk4LDMuNjEsNy45OCw3Ljk4djYzLjc1YzAsNC4zNS0zLjc1LDYuNzgtNy45OCw3Ljk4bC0xMy45OSwzLjc1djUuNDFoLTYzLjZjLTIwLjQ2LDMuNDYtMzguNjUsMTguMzQtMzguNjUsMzYuOTl2MjI5Ljc3YzAsNi4xNS00Ljk1LDExLjEzLTExLjEzLDExLjEzaC04OS4zMmMtNi4xNSwwLTExLjEzLTQuOTUtMTEuMTMtMTEuMTN2LTIyOS42MmMwLTE4LjY1LTE4LjItMzMuNTMtMzguNjUtMzYuOTlIMjEuMzd2LTUuNTVsLTEzLjM5LTMuNjFjLTQuMjEtMS4zNS03Ljk4LTMuNzUtNy45OC04LjEyVjI0LjA4YzAtNC4zNSwzLjc1LTYuNzgsNy45OC03Ljk4bDEzLjM5LTMuNzV2LTUuNDFoMzE2LjU0djUuNDFoMFoiLz4KPC9zdmc+" alt="Thor Kitchen">
+  </div>
+  <div class="sidebar-nav">
+    <a class="nav-item active" href="#week">Resumen</a>
+    <a class="nav-item" href="#month">Posts</a>
+    <a class="nav-item" href="#plan">Plan del mes</a>
+    <a class="nav-item" href="#tiktok">TikTok</a>
+    <a class="nav-item" href="#audience">Público</a>
+    <a class="nav-item" href="#competitors">Competidores</a>
+    <a class="nav-item" href="#ads">Publicidad</a>
+    <a class="nav-item" href="#recos">Recomendaciones</a>
+  </div>
+  <div class="sidebar-actions">
+    <button class="dl-btn primary" onclick="downloadPDF()">↓ Descargar PDF</button>
+    <button class="dl-btn" onclick="downloadHTML()">↓ Descargar HTML</button>
+  </div>
+  <div class="sidebar-footer">Elaborado por Pro Motion Sport Marketing · @pro_motion.ec</div>
+</nav>
+
+<div class="main"><div class="inner">
+
+<header class="report-header">
+  <div class="report-brand">Marca: Thor Kitchen</div>
+  <h1 class="report-title">Informe de redes sociales</h1>
+  <div class="report-sub">Instagram · TikTok · Facebook — 1–30 nov 2026 · generado el 01 Dic 2026</div>
+</header>
+
+<section class="section-block" id="week">
+  <div class="section-title">Resumen</div>
+  <div class="section-sub">01 Nov 2026 – 30 Nov 2026</div>
+  <div style="font-size:12px;color:var(--faint);margin:-14px 0 10px;line-height:1.5;max-width:660px;">Estas cifras cubren los posts que publicaste en este periodo (datos orgánicos). Tu panel de Metricool muestra los totales de cuenta —mayores— porque incluyen vistas de perfil, ads, stories y alcance único.</div>
+  <div style="font-size:12px;color:var(--muted);margin:0 0 18px;">Comparado con 01 Oct 2026 – 31 Oct 2026</div>
+  <div class="insight-cards" style="grid-template-columns:repeat(2,1fr);">
+    <div class="insight-card ic-good">
+      <div class="hl-label hl-good">✓ Lo que funciona</div>
+      <p style="margin:0;font-size:13px;line-height:1.6;">Instagram creció en todo con las mismas 9 piezas que octubre: <strong>28.253 views (+58%)</strong> y 18.052 de alcance (+62%), empujado por el contenido del chef Henry Richardson en las cocinas de Sukasa Quito.</p>
+    </div>
+    <div class="insight-card ic-improve">
+      <div class="hl-label hl-improve">⚠ A mejorar</div>
+      <p style="margin:0;font-size:13px;line-height:1.6;">Facebook se quedó atrás: <strong>2.119 de alcance (−71%)</strong>, porque 3 de los 5 carruseles del mes no se publicaron ahí.</p>
+    </div>
+  </div>
+  <div class="ctab-bar" style="margin-top:28px;">
+    <button class="tab-btn active" onclick="switchWeekTab('ig',this)">Instagram</button>
+    <button class="tab-btn" onclick="switchWeekTab('tk',this)">TikTok</button>
+    <button class="tab-btn" onclick="switchWeekTab('fb',this)">Facebook</button>
+  </div>
+  <div class="comp-panel active" id="panel-week-ig">
+    <div class="net-head"><span class="net-dot net-ig"></span><span class="net-name">Instagram</span></div>
+    <div class="kpi-grid kpi-grid-5" style="margin-bottom:12px;"><div class="kpi-card primary"><div class="kpi-label">Contenido</div><div class="kpi-value">9 <span class="kpi-delta flat">– 0%</span></div><div class="kpi-qual">total</div></div><div class="kpi-card primary"><div class="kpi-label">Vistas de posts</div><div class="kpi-value">28.253 <span class="kpi-delta up">▲ +58%</span></div><div class="kpi-qual">total</div></div><div class="kpi-card primary"><div class="kpi-label">Alcance de posts</div><div class="kpi-value">18.052 <span class="kpi-delta up">▲ +62%</span></div><div class="kpi-qual">total</div></div><div class="kpi-card primary"><div class="kpi-label">Tasa de engagement</div><div class="kpi-value">5,11% <span class="kpi-delta up">▲ +0.52pp</span></div><div class="kpi-qual">media/post</div></div><div class="kpi-card primary"><div class="kpi-label">Balance seguidores</div><div class="kpi-value">+78</div><div class="kpi-qual">total</div></div></div>
+    <div class="group-sublabel">Interacciones</div>
+    <div class="kpi-grid kpi-grid-4"><div class="kpi-card"><div class="kpi-label">Me gusta</div><div class="kpi-value">460 <span class="kpi-delta up">▲ +30%</span></div><div class="kpi-qual">total</div></div><div class="kpi-card"><div class="kpi-label">Comentarios</div><div class="kpi-value">29 <span class="kpi-delta up">▲ +71%</span></div><div class="kpi-qual">total</div></div><div class="kpi-card"><div class="kpi-label">Compartidos</div><div class="kpi-value">201 <span class="kpi-delta up">▲ +179%</span></div><div class="kpi-qual">total</div></div><div class="kpi-card"><div class="kpi-label">Guardados</div><div class="kpi-value">98 <span class="kpi-delta down">▼ -6%</span></div><div class="kpi-qual">total</div></div></div>
+  </div>
+  <div class="comp-panel" id="panel-week-tk">
+    <div class="net-head"><span class="net-dot net-tk"></span><span class="net-name">TikTok</span></div>
+    <div class="kpi-grid kpi-grid-5" style="margin-bottom:12px;"><div class="kpi-card primary"><div class="kpi-label">Contenido</div><div class="kpi-value">1 <span class="kpi-delta up">Nuevo</span></div><div class="kpi-qual">total</div></div><div class="kpi-card primary"><div class="kpi-label">Vistas de posts</div><div class="kpi-value">1195 <span class="kpi-delta up">Nuevo</span></div><div class="kpi-qual">total</div></div><div class="kpi-card primary"><div class="kpi-label">Alcance de posts</div><div class="kpi-value">0</div><div class="kpi-qual">total</div></div><div class="kpi-card primary"><div class="kpi-label">Tasa de engagement</div><div class="kpi-value">3,10%</div><div class="kpi-qual">media/post</div></div><div class="kpi-card primary"><div class="kpi-label">Balance seguidores</div><div class="kpi-value">+1</div><div class="kpi-qual">total</div></div></div>
+    <div class="group-sublabel">Interacciones</div>
+    <div class="kpi-grid kpi-grid-3"><div class="kpi-card"><div class="kpi-label">Me gusta</div><div class="kpi-value">31 <span class="kpi-delta up">Nuevo</span></div><div class="kpi-qual">total</div></div><div class="kpi-card"><div class="kpi-label">Comentarios</div><div class="kpi-value">0</div><div class="kpi-qual">total</div></div><div class="kpi-card"><div class="kpi-label">Compartidos</div><div class="kpi-value">6 <span class="kpi-delta up">Nuevo</span></div><div class="kpi-qual">total</div></div></div>
+    <div class="note-1post">1 post — datos limitados</div>
+  </div>
+  <div class="comp-panel" id="panel-week-fb">
+    <div class="net-head"><span class="net-dot net-fb"></span><span class="net-name">Facebook</span></div>
+    <div class="kpi-grid kpi-grid-5" style="margin-bottom:12px;"><div class="kpi-card primary"><div class="kpi-label">Contenido</div><div class="kpi-value">7 <span class="kpi-delta down">▼ -22%</span></div><div class="kpi-qual">total</div></div><div class="kpi-card primary"><div class="kpi-label">Impresiones de posts</div><div class="kpi-value">4512 <span class="kpi-delta down">▼ -67%</span></div><div class="kpi-qual">total</div></div><div class="kpi-card primary"><div class="kpi-label">Alcance de posts</div><div class="kpi-value">2119 <span class="kpi-delta down">▼ -71%</span></div><div class="kpi-qual">total</div></div><div class="kpi-card primary"><div class="kpi-label">Tasa de engagement</div><div class="kpi-value">4,24% <span class="kpi-delta down">▼ -0.60pp</span></div><div class="kpi-qual">media/post</div></div><div class="kpi-card primary"><div class="kpi-label">Balance seguidores</div><div class="kpi-value">+206</div><div class="kpi-qual">total</div></div></div>
+    <div class="group-sublabel">Interacciones</div>
+    <div class="kpi-grid kpi-grid-3"><div class="kpi-card"><div class="kpi-label">Reacciones</div><div class="kpi-value">47 <span class="kpi-delta down">▼ -49%</span></div><div class="kpi-qual">total</div></div><div class="kpi-card"><div class="kpi-label">Comentarios</div><div class="kpi-value">2 <span class="kpi-delta down">▼ -93%</span></div><div class="kpi-qual">total</div></div><div class="kpi-card"><div class="kpi-label">Compartidos</div><div class="kpi-value">0 <span class="kpi-delta down">▼ -100%</span></div><div class="kpi-qual">total</div></div></div>
+  </div>
+</section>
+
+<section class="section-block" id="month">
+  <div class="section-title">Análisis de posts</div>
+  <div class="section-sub">01 Nov 2026 – 30 Nov 2026</div>
+  <div class="tab-bar">
+    <button class="tab-btn active" onclick="switchTab('ig',this)">Instagram</button>
+    <button class="tab-btn" onclick="switchTab('tk',this)">TikTok</button>
+    <button class="tab-btn" onclick="switchTab('fb',this)">Facebook</button>
+  </div>
+  <div class="tab-panel active" id="tab-ig">
+    <div class="net-head"><span class="net-dot net-ig"></span><span class="net-name">Instagram</span></div>
+    <div class="chart-wrap">
+      <div class="metric-tabs"><button class="metric-tab-btn active" onclick="updateChart('ig','views',this)">Visualizaciones</button><button class="metric-tab-btn" onclick="updateChart('ig','reach',this)">Alcance</button><button class="metric-tab-btn" onclick="updateChart('ig','interactions',this)">Interacciones</button><button class="metric-tab-btn" onclick="updateChart('ig','engagement',this)">Tasa de engagement</button></div>
+      <canvas id="igChart"></canvas>
+      <div class="chart-caption">Cada barra es una publicación del periodo, en su fecha — haz clic para abrirla.</div>
+    </div>
+    <div class="subsection-label">Todos los posts del periodo</div>
+    <div class="post-grid">
+      <div class="post-card">
+        <a class="post-card-media" href="https://www.instagram.com/reel/Df5zJuIjXdv/" target="_blank" rel="noopener"><img src="media/ig-19nov.jpg" alt="" loading="lazy"></a>
+        <div class="post-card-body">
+        <div class="post-card-top">
+          <div class="post-meta">
+            <span class="type-badge">Reel</span>
+            <span class="post-date">19 Nov 2026</span>
+            <span class="top-metric-badge">🏆 Top views · reach</span>
+          </div>
+          <a class="post-link" href="https://www.instagram.com/reel/Df5zJuIjXdv/" target="_blank" rel="noopener">Ver post →</a>
+        </div>
+        <div class="post-content">Un gran tartar de atún no empieza en la tabla. Empieza en el refrigerador 😏 Equipos THOR Kitchen en uso real en las clases del chef @henryrichardsonm en @almacenessukasa Quito.</div>
+        <div class="post-stats"><div class="post-stat">Visualizaciones <span>5552</span></div><div class="post-stat">Alcance <span>4332</span></div><div class="post-stat">Interacciones <span>128</span></div><div class="post-stat">Engagement <span>2,95%</span></div><div class="post-stat">Me gusta <span>83</span></div><div class="post-stat">Comentarios <span>3</span></div><div class="post-stat">Compartidos <span>27</span></div><div class="post-stat">Guardados <span>15</span></div></div>
+        </div>
+      </div>
+      <div class="post-card">
+        <a class="post-card-media" href="https://www.instagram.com/p/DfNP_Y8IPKs/" target="_blank" rel="noopener"><img src="media/ig-1nov.jpg" alt="" loading="lazy"></a>
+        <div class="post-card-body">
+        <div class="post-card-top">
+          <div class="post-meta">
+            <span class="type-badge">Carousel</span>
+            <span class="post-date">1 Nov 2026</span>
+            <span class="top-metric-badge">🏆 Top interactions</span>
+          </div>
+          <a class="post-link" href="https://www.instagram.com/p/DfNP_Y8IPKs/" target="_blank" rel="noopener">Ver post →</a>
+        </div>
+        <div class="post-content">⚡ El refrigerador más impresionante de tu cocina es el que no vas a ver 😎 Llegan a Ecuador las columnas panelables de THOR Kitchen: XRF24CRF (refrigerador de 353 litros) y XRF24CFZ (congelador de 351 litros).</div>
+        <div class="post-stats"><div class="post-stat">Visualizaciones <span>5048</span></div><div class="post-stat">Alcance <span>2723</span></div><div class="post-stat">Interacciones <span>135</span></div><div class="post-stat">Engagement <span>4,96%</span></div><div class="post-stat">Me gusta <span>67</span></div><div class="post-stat">Comentarios <span>16</span></div><div class="post-stat">Compartidos <span>23</span></div><div class="post-stat">Guardados <span>29</span></div></div>
+        </div>
+      </div>
+      <div class="post-card">
+        <a class="post-card-media" href="https://www.instagram.com/reel/DgP5yJ7hSEx/" target="_blank" rel="noopener"><img src="media/ig-27nov.jpg" alt="" loading="lazy"></a>
+        <div class="post-card-body">
+        <div class="post-card-top">
+          <div class="post-meta">
+            <span class="type-badge">Reel</span>
+            <span class="post-date">27 Nov 2026</span>
+            <span class="top-metric-badge">🏆 Top engagement</span>
+          </div>
+          <a class="post-link" href="https://www.instagram.com/reel/DgP5yJ7hSEx/" target="_blank" rel="noopener">Ver post →</a>
+        </div>
+        <div class="post-content">Si tu cocina solo conoce bajo, medio y alto, no estás cocinando. Estás adivinando 😏 El chef @henryrichardsonm puso a prueba la encimera eléctrica THOR en las clases de @almacenessukasa Quito: 9 niveles de cocción y tres anillos en una sola hornilla.</div>
+        <div class="post-stats"><div class="post-stat">Visualizaciones <span>1015</span></div><div class="post-stat">Alcance <span>829</span></div><div class="post-stat">Interacciones <span>94</span></div><div class="post-stat">Engagement <span>11,34%</span></div><div class="post-stat">Me gusta <span>48</span></div><div class="post-stat">Comentarios <span>0</span></div><div class="post-stat">Compartidos <span>40</span></div><div class="post-stat">Guardados <span>6</span></div></div>
+        </div>
+      </div>
+      <div class="post-card">
+        <a class="post-card-media" href="https://www.instagram.com/p/DgGrKKUFL_h/" target="_blank" rel="noopener"><img src="media/ig-24nov.jpg" alt="" loading="lazy"></a>
+        <div class="post-card-body">
+        <div class="post-card-top">
+          <div class="post-meta">
+            <span class="type-badge">Carousel</span>
+            <span class="post-date">24 Nov 2026</span>
+          </div>
+          <a class="post-link" href="https://www.instagram.com/p/DgGrKKUFL_h/" target="_blank" rel="noopener">Ver post →</a>
+        </div>
+        <div class="post-content">Este es el espacio donde vas a sentir lo que es cocinar como un dios ⚡️😎 Encimera, lavavajillas, refrigerador, torre de hornos y campana extractora THOR Kitchen, instalados y en uso real en nuestras cocinas en @almacenessukasa Quito: El Jardín, El Bosque y Scala Shopping.</div>
+        <div class="post-stats"><div class="post-stat">Visualizaciones <span>4958</span></div><div class="post-stat">Alcance <span>2525</span></div><div class="post-stat">Interacciones <span>125</span></div><div class="post-stat">Engagement <span>4,95%</span></div><div class="post-stat">Me gusta <span>53</span></div><div class="post-stat">Comentarios <span>0</span></div><div class="post-stat">Compartidos <span>67</span></div><div class="post-stat">Guardados <span>5</span></div></div>
+        </div>
+      </div>
+      <div class="post-card">
+        <a class="post-card-media" href="https://www.instagram.com/reel/DfYZ7YhT3bV/" target="_blank" rel="noopener"><img src="media/ig-6nov-promos.jpg" alt="" loading="lazy"></a>
+        <div class="post-card-body">
+        <div class="post-card-top">
+          <div class="post-meta">
+            <span class="type-badge">Reel</span>
+            <span class="post-date">6 Nov 2026</span>
+          </div>
+          <a class="post-link" href="https://www.instagram.com/reel/DfYZ7YhT3bV/" target="_blank" rel="noopener">Ver post →</a>
+        </div>
+        <div class="post-content">¡Esta es tu señal para renovar tu cocina con Thor Kitchen! ⚡🔥 3 oportunidades hasta el 7 de noviembre en Sukasa: 15% OFF en encimeras, cafetera gratis con duplas seleccionadas y minibar retro gratis con la parrilla de 36”.</div>
+        <div class="post-stats"><div class="post-stat">Visualizaciones <span>3969</span></div><div class="post-stat">Alcance <span>3154</span></div><div class="post-stat">Interacciones <span>123</span></div><div class="post-stat">Engagement <span>3,90%</span></div><div class="post-stat">Me gusta <span>79</span></div><div class="post-stat">Comentarios <span>6</span></div><div class="post-stat">Compartidos <span>25</span></div><div class="post-stat">Guardados <span>13</span></div></div>
+        </div>
+      </div>
+      <div class="post-card">
+        <a class="post-card-media" href="https://www.instagram.com/p/DgLJC7miGpU/" target="_blank" rel="noopener"><img src="media/ig-25nov.jpg" alt="" loading="lazy"></a>
+        <div class="post-card-body">
+        <div class="post-card-top">
+          <div class="post-meta">
+            <span class="type-badge">Carousel</span>
+            <span class="post-date">25 Nov 2026</span>
+          </div>
+          <a class="post-link" href="https://www.instagram.com/p/DgLJC7miGpU/" target="_blank" rel="noopener">Ver post →</a>
+        </div>
+        <div class="post-content">Si ya conocías THOR Kitchen, todavía te faltaba conocer lo nuevo 😏⚡️ 1️⃣ Parrilla a gas TPG3601-G de 36&quot; 🔥 2️⃣ Vinera TWC24UL con luz ámbar 🍷 3️⃣ Horno microondas TMO24 🍰 4️⃣ Centro de bebidas TBC2401DI 🥂 5️⃣ Refrigeradora panelable XRF3016BBP 🚪</div>
+        <div class="post-stats"><div class="post-stat">Visualizaciones <span>3465</span></div><div class="post-stat">Alcance <span>1993</span></div><div class="post-stat">Interacciones <span>49</span></div><div class="post-stat">Engagement <span>2,46%</span></div><div class="post-stat">Me gusta <span>33</span></div><div class="post-stat">Comentarios <span>2</span></div><div class="post-stat">Compartidos <span>6</span></div><div class="post-stat">Guardados <span>8</span></div></div>
+        </div>
+      </div>
+      <div class="post-card">
+        <a class="post-card-media" href="https://www.instagram.com/p/DgVI8JDHPAE/" target="_blank" rel="noopener"><img src="media/ig-29nov.jpg" alt="" loading="lazy"></a>
+        <div class="post-card-body">
+        <div class="post-card-top">
+          <div class="post-meta">
+            <span class="type-badge">Carousel</span>
+            <span class="post-date">29 Nov 2026</span>
+          </div>
+          <a class="post-link" href="https://www.instagram.com/p/DgVI8JDHPAE/" target="_blank" rel="noopener">Ver post →</a>
+        </div>
+        <div class="post-content">Hay marcas que hacen bien una sola cosa. THOR Kitchen equipa la cocina completa, afuera y adentro 😏⚡️ Del patio a la cocina, los dioses no cocinan en un solo lugar ⚡️ 💬 ¿Cuál de estos le falta a tu casa? Comenta su número 👇🏽</div>
+        <div class="post-stats"><div class="post-stat">Visualizaciones <span>1679</span></div><div class="post-stat">Alcance <span>829</span></div><div class="post-stat">Interacciones <span>54</span></div><div class="post-stat">Engagement <span>6,51%</span></div><div class="post-stat">Me gusta <span>42</span></div><div class="post-stat">Comentarios <span>2</span></div><div class="post-stat">Compartidos <span>5</span></div><div class="post-stat">Guardados <span>5</span></div></div>
+        </div>
+      </div>
+      <div class="post-card">
+        <a class="post-card-media" href="https://www.instagram.com/reel/DfsxTZTkT8G/" target="_blank" rel="noopener"><img src="media/ig-13nov.jpg" alt="" loading="lazy"></a>
+        <div class="post-card-body">
+        <div class="post-card-top">
+          <div class="post-meta">
+            <span class="type-badge">Reel</span>
+            <span class="post-date">13 Nov 2026</span>
+          </div>
+          <a class="post-link" href="https://www.instagram.com/reel/DfsxTZTkT8G/" target="_blank" rel="noopener">Ver post →</a>
+        </div>
+        <div class="post-content">Esto no es una alacena 😏 Abre la puerta y lo entiendes: son 456 litros de refrigeradora detrás del mismo frente de tu cocina. La panelable XRF3016BBP de THOR Kitchen no trae cara propia. Se la pones tú 👌🏽</div>
+        <div class="post-stats"><div class="post-stat">Visualizaciones <span>1364</span></div><div class="post-stat">Alcance <span>1031</span></div><div class="post-stat">Interacciones <span>61</span></div><div class="post-stat">Engagement <span>5,92%</span></div><div class="post-stat">Me gusta <span>38</span></div><div class="post-stat">Comentarios <span>0</span></div><div class="post-stat">Compartidos <span>8</span></div><div class="post-stat">Guardados <span>15</span></div></div>
+        </div>
+      </div>
+      <div class="post-card">
+        <a class="post-card-media" href="https://www.instagram.com/p/DfapJixoDLx/" target="_blank" rel="noopener"><img src="media/ig-6nov-combo.jpg" alt="" loading="lazy"></a>
+        <div class="post-card-body">
+        <div class="post-card-top">
+          <div class="post-meta">
+            <span class="type-badge">Carousel</span>
+            <span class="post-date">6 Nov 2026</span>
+          </div>
+          <a class="post-link" href="https://www.instagram.com/p/DfapJixoDLx/" target="_blank" rel="noopener">Ver post →</a>
+        </div>
+        <div class="post-content">¡El combo perfecto para tus asados y reuniones al aire libre llegó a Sukasa! 🔝🔥 Por la compra de tu parrilla a gas TPG3601-G de 36” te REGALAMOS un frigobar retro @iglace_ec (IG-BWR90).</div>
+        <div class="post-stats"><div class="post-stat">Visualizaciones <span>1203</span></div><div class="post-stat">Alcance <span>636</span></div><div class="post-stat">Interacciones <span>19</span></div><div class="post-stat">Engagement <span>2,99%</span></div><div class="post-stat">Me gusta <span>17</span></div><div class="post-stat">Comentarios <span>0</span></div><div class="post-stat">Compartidos <span>0</span></div><div class="post-stat">Guardados <span>2</span></div></div>
+        </div>
+      </div>
+    </div>
+    <div class="subsection-label" style="margin-top:18px;">Insights</div>
+    <div class="insights-box insights-box-ig"><ul><li>Las tres piezas con el chef Henry Richardson y las cocinas de Sukasa en Quito (19, 24 y 27 nov) sumaron <strong>11.525 de las 28.253 views</strong> del mes, el 41%.</li><li>El reel del tartar de atún (19 nov) fue el de mayor alcance: <strong>4.332 personas</strong>, el 24% del alcance del mes.</li><li>Los compartidos subieron a <strong>201 (+179%)</strong>: el carrusel «El espacio de los dioses» (24 nov) aportó 67 y el reel de la encimera (27 nov) 40, con 11,34% de engagement, el más alto del mes.</li></ul></div>
+  </div>
+  <div class="tab-panel" id="tab-tk">
+    <div class="net-head"><span class="net-dot net-tk"></span><span class="net-name">TikTok</span></div>
+    <div class="chart-wrap">
+      <div class="metric-tabs"><button class="metric-tab-btn active" onclick="updateChart('tk','views',this)">Visualizaciones</button><button class="metric-tab-btn" onclick="updateChart('tk','reach',this)">Alcance</button><button class="metric-tab-btn" onclick="updateChart('tk','interactions',this)">Interacciones</button><button class="metric-tab-btn" onclick="updateChart('tk','engagement',this)">Tasa de engagement</button></div>
+      <canvas id="tkChart"></canvas>
+      <div class="chart-caption">Cada barra es una publicación del periodo, en su fecha — haz clic para abrirla.</div>
+    </div>
+    <div class="subsection-label">Todos los posts del periodo</div>
+    <div class="post-grid">
+      <div class="post-card">
+        <a class="post-card-media" href="https://www.tiktok.com/@thorkitchen.ec/video/7712635059358010676" target="_blank" rel="noopener"><img src="media/tk-26nov.jpg" alt="" loading="lazy"></a>
+        <div class="post-card-body">
+        <div class="post-card-top">
+          <div class="post-meta">
+            <span class="type-badge">Video</span>
+            <span class="post-date">27 Nov 2026</span>
+            <span class="top-metric-badge">🏆 Top views · interactions · engagement</span>
+          </div>
+          <a class="post-link" href="https://www.tiktok.com/@thorkitchen.ec/video/7712635059358010676" target="_blank" rel="noopener">Ver post →</a>
+        </div>
+        <div class="post-content">El refrigerador que todo chef de Quito quisiera. Un gran tartar de atún no empieza en la tabla. Empieza en el refrigerador 😏 Equipos THOR Kitchen en las clases del chef Henry Richardson en Almacenes Sukasa.</div>
+        <div class="post-stats"><div class="post-stat">Visualizaciones <span>1195</span></div><div class="post-stat">Alcance <span>0</span></div><div class="post-stat">Interacciones <span>37</span></div><div class="post-stat">Engagement <span>3,10%</span></div><div class="post-stat">Me gusta <span>31</span></div><div class="post-stat">Comentarios <span>0</span></div><div class="post-stat">Compartidos <span>6</span></div></div>
+        </div>
+      </div>
+    </div>
+    <div class="subsection-label" style="margin-top:18px;">Insights</div>
+    <div class="insights-box insights-box-tk"><ul><li>Primer video en cuatro meses (el último había sido el 29 de julio): <strong>1.195 views</strong>, por encima de la mediana de 2026 en la cuenta (1.030).</li><li>Salió con el texto inicial «El refrigerador que todo chef de Quito quisiera». Hay <strong>14 videos más programados</strong> hasta el 15 de enero, miércoles y viernes a las 10:00.</li></ul></div>
+  </div>
+  <div class="tab-panel" id="tab-fb">
+    <div class="net-head"><span class="net-dot net-fb"></span><span class="net-name">Facebook</span></div>
+    <div class="chart-wrap">
+      <div class="metric-tabs"><button class="metric-tab-btn active" onclick="updateChart('fb','impressions',this)">Impresiones</button><button class="metric-tab-btn" onclick="updateChart('fb','reach',this)">Alcance</button><button class="metric-tab-btn" onclick="updateChart('fb','interactions',this)">Interacciones</button><button class="metric-tab-btn" onclick="updateChart('fb','engagement',this)">Tasa de engagement</button></div>
+      <canvas id="fbChart"></canvas>
+      <div class="chart-caption">Cada barra es una publicación del periodo, en su fecha — haz clic para abrirla.</div>
+    </div>
+    <div class="subsection-label">Todos los posts del periodo</div>
+    <div class="post-grid">
+      <div class="post-card">
+        <a class="post-card-media" href="https://facebook.com/122130241682101591/posts/122248098050101591" target="_blank" rel="noopener"><img src="media/ig-1nov.jpg" alt="" loading="lazy"></a>
+        <div class="post-card-body">
+        <div class="post-card-top">
+          <div class="post-meta">
+            <span class="type-badge">Carousel</span>
+            <span class="post-date">1 Nov 2026</span>
+            <span class="top-metric-badge">🏆 Top impressions · reach</span>
+          </div>
+          <a class="post-link" href="https://facebook.com/122130241682101591/posts/122248098050101591" target="_blank" rel="noopener">Ver post →</a>
+        </div>
+        <div class="post-content">⚡ El refrigerador más impresionante de tu cocina es el que no vas a ver 😎 Llegan a Ecuador las columnas panelables de THOR Kitchen.</div>
+        <div class="post-stats"><div class="post-stat">Impresiones <span>1932</span></div><div class="post-stat">Alcance <span>1267</span></div><div class="post-stat">Interacciones <span>13</span></div><div class="post-stat">Engagement <span>3,79%</span></div><div class="post-stat">Reacciones <span>13</span></div><div class="post-stat">Comentarios <span>0</span></div><div class="post-stat">Compartidos <span>0</span></div></div>
+        </div>
+      </div>
+      <div class="post-card">
+        <a class="post-card-media" href="https://facebook.com/122130241682101591/posts/122248750742101591" target="_blank" rel="noopener"><img src="media/ig-6nov-combo.jpg" alt="" loading="lazy"></a>
+        <div class="post-card-body">
+        <div class="post-card-top">
+          <div class="post-meta">
+            <span class="type-badge">Carousel</span>
+            <span class="post-date">6 Nov 2026</span>
+            <span class="top-metric-badge">🏆 Top engagement</span>
+          </div>
+          <a class="post-link" href="https://facebook.com/122130241682101591/posts/122248750742101591" target="_blank" rel="noopener">Ver post →</a>
+        </div>
+        <div class="post-content">¡El combo perfecto para tus asados y reuniones al aire libre llegó a Sukasa! 🔝🔥 Parrilla a gas TPG3601-G de 36” + frigobar retro iGlace de regalo.</div>
+        <div class="post-stats"><div class="post-stat">Impresiones <span>1314</span></div><div class="post-stat">Alcance <span>852</span></div><div class="post-stat">Interacciones <span>7</span></div><div class="post-stat">Engagement <span>4,69%</span></div><div class="post-stat">Reacciones <span>5</span></div><div class="post-stat">Comentarios <span>2</span></div><div class="post-stat">Compartidos <span>0</span></div></div>
+        </div>
+      </div>
+      <div class="post-card">
+        <a class="post-card-media" href="https://www.facebook.com/reel/1658580585823989/" target="_blank" rel="noopener"><img src="media/ig-13nov.jpg" alt="" loading="lazy"></a>
+        <div class="post-card-body">
+        <div class="post-card-top">
+          <div class="post-meta">
+            <span class="type-badge">Reel</span>
+            <span class="post-date">13 Nov 2026</span>
+            <span class="top-metric-badge">🏆 Top interactions</span>
+          </div>
+          <a class="post-link" href="https://www.facebook.com/reel/1658580585823989/" target="_blank" rel="noopener">Ver post →</a>
+        </div>
+        <div class="post-content">Esto no es una alacena 😏 La panelable XRF3016BBP de THOR Kitchen no trae cara propia. Se la pones tú 👌🏽</div>
+        <div class="post-stats"><div class="post-stat">Impresiones <span>600</span></div><div class="post-stat">Alcance <span>0</span></div><div class="post-stat">Interacciones <span>19</span></div><div class="post-stat">Engagement <span>—</span></div><div class="post-stat">Reacciones <span>19</span></div><div class="post-stat">Comentarios <span>0</span></div><div class="post-stat">Compartidos <span>0</span></div></div>
+        </div>
+      </div>
+      <div class="post-card">
+        <a class="post-card-media" href="https://www.facebook.com/reel/1861531791545823/" target="_blank" rel="noopener"><img src="media/ig-19nov.jpg" alt="" loading="lazy"></a>
+        <div class="post-card-body">
+        <div class="post-card-top">
+          <div class="post-meta">
+            <span class="type-badge">Reel</span>
+            <span class="post-date">19 Nov 2026</span>
+          </div>
+          <a class="post-link" href="https://www.facebook.com/reel/1861531791545823/" target="_blank" rel="noopener">Ver post →</a>
+        </div>
+        <div class="post-content">Un gran tartar de atún no empieza en la tabla. Empieza en el refrigerador 😏</div>
+        <div class="post-stats"><div class="post-stat">Impresiones <span>327</span></div><div class="post-stat">Alcance <span>0</span></div><div class="post-stat">Interacciones <span>5</span></div><div class="post-stat">Engagement <span>—</span></div><div class="post-stat">Reacciones <span>5</span></div><div class="post-stat">Comentarios <span>0</span></div><div class="post-stat">Compartidos <span>0</span></div></div>
+        </div>
+      </div>
+      <div class="post-card">
+        <a class="post-card-media" href="https://www.facebook.com/reel/2014531725910106/" target="_blank" rel="noopener"><img src="media/ig-27nov.jpg" alt="" loading="lazy"></a>
+        <div class="post-card-body">
+        <div class="post-card-top">
+          <div class="post-meta">
+            <span class="type-badge">Reel</span>
+            <span class="post-date">27 Nov 2026</span>
+          </div>
+          <a class="post-link" href="https://www.facebook.com/reel/2014531725910106/" target="_blank" rel="noopener">Ver post →</a>
+        </div>
+        <div class="post-content">Si tu cocina solo conoce bajo, medio y alto, no estás cocinando. Estás adivinando 😏 (versión publicada el 26 nov)</div>
+        <div class="post-stats"><div class="post-stat">Impresiones <span>180</span></div><div class="post-stat">Alcance <span>0</span></div><div class="post-stat">Interacciones <span>3</span></div><div class="post-stat">Engagement <span>—</span></div><div class="post-stat">Reacciones <span>3</span></div><div class="post-stat">Comentarios <span>0</span></div><div class="post-stat">Compartidos <span>0</span></div></div>
+        </div>
+      </div>
+      <div class="post-card">
+        <a class="post-card-media" href="https://www.facebook.com/reel/29228168126851743/" target="_blank" rel="noopener"><img src="media/ig-27nov.jpg" alt="" loading="lazy"></a>
+        <div class="post-card-body">
+        <div class="post-card-top">
+          <div class="post-meta">
+            <span class="type-badge">Reel</span>
+            <span class="post-date">27 Nov 2026</span>
+          </div>
+          <a class="post-link" href="https://www.facebook.com/reel/29228168126851743/" target="_blank" rel="noopener">Ver post →</a>
+        </div>
+        <div class="post-content">Si tu cocina solo conoce bajo, medio y alto, no estás cocinando. Estás adivinando 😏 (encimera eléctrica con el chef Henry Richardson)</div>
+        <div class="post-stats"><div class="post-stat">Impresiones <span>159</span></div><div class="post-stat">Alcance <span>0</span></div><div class="post-stat">Interacciones <span>2</span></div><div class="post-stat">Engagement <span>—</span></div><div class="post-stat">Reacciones <span>2</span></div><div class="post-stat">Comentarios <span>0</span></div><div class="post-stat">Compartidos <span>0</span></div></div>
+        </div>
+      </div>
+      <div class="post-card">
+        <a class="post-card-media" href="https://www.facebook.com/reel/1148822567584185/" target="_blank" rel="noopener"><img src="media/ig-6nov-promos.jpg" alt="" loading="lazy"></a>
+        <div class="post-card-body">
+        <div class="post-card-top">
+          <div class="post-meta">
+            <span class="type-badge">Reel</span>
+            <span class="post-date">6 Nov 2026</span>
+          </div>
+          <a class="post-link" href="https://www.facebook.com/reel/1148822567584185/" target="_blank" rel="noopener">Ver post →</a>
+        </div>
+        <div class="post-content">¡Esta es tu señal para renovar tu cocina con Thor Kitchen! ⚡🔥 (reel de las 3 promociones; sus 473.646 reproducciones vienen casi todas de la campaña pagada «Reconocimiento 3 promos», por eso no se suman a este informe orgánico)</div>
+        <div class="post-stats"><div class="post-stat">Impresiones <span>0</span></div><div class="post-stat">Alcance <span>0</span></div><div class="post-stat">Interacciones <span>0</span></div><div class="post-stat">Engagement <span>—</span></div><div class="post-stat">Reacciones <span>0</span></div><div class="post-stat">Comentarios <span>0</span></div><div class="post-stat">Compartidos <span>0</span></div></div>
+        </div>
+      </div>
+    </div>
+    <div class="subsection-label" style="margin-top:18px;">Insights</div>
+    <div class="insights-box insights-box-fb"><ul><li>Facebook recibió 7 piezas frente a 9 en octubre. Los carruseles de micro videos del 24, 25 y 29 de noviembre no salieron en Facebook (el del 25 falló al publicarse desde Metricool), y eso explica buena parte de la caída de alcance (−71%).</li><li>El reel de las 3 promociones tuvo <strong>473.646 reproducciones</strong> en Facebook, casi todas de la campaña pagada. No se suman aquí porque este informe mide lo orgánico.</li><li>La página sumó <strong>+206 seguidores</strong> y cerró en 20.211.</li></ul></div>
+  </div>
+</section>
+
+
+<section class="section-block" id="plan">
+  <div class="section-title">Plan del mes vs. lo publicado</div>
+  <div class="section-sub">Cruce del plan de contenido de noviembre (Notion) con lo que salió en Instagram</div>
+  <div class="ide-change"><strong>Qué cambió:</strong> el reel «Lo nuevo de THOR», con los tres equipos nuevos, se sustituyó. Ya teníamos los videos del chef Henry Richardson mostrando otros equipos en uso real, así que salieron esos, y para la cocina XRD48E se eligió un primer video de expectativa, el formato que mejor nos suele funcionar. La idea es ir de menos a más con la cocina de 48”. El carrusel de la línea completa se dividió en dos (25 y 29 nov) y el reel de Henry, en dos (19 y 27 nov). Lo que no salió queda como remanente para diciembre.</div>
+  <div class="kpi-grid kpi-grid-4" style="margin-bottom:22px;">
+    <div class="kpi-card primary"><div class="kpi-label">Publicadas</div><div class="kpi-value">10</div><div class="kpi-qual">9 en el periodo + XRD48E el 30 a la noche</div></div>
+    <div class="kpi-card primary"><div class="kpi-label">Del plan</div><div class="kpi-value">7</div><div class="kpi-qual">algunas divididas en dos piezas</div></div>
+    <div class="kpi-card primary"><div class="kpi-label">Sustituidas</div><div class="kpi-value">1</div><div class="kpi-qual">reel «Lo nuevo»</div></div>
+    <div class="kpi-card primary"><div class="kpi-label">Remanentes</div><div class="kpi-value">2</div><div class="kpi-qual">pasan a diciembre</div></div>
+  </div>
+  <div class="subsection-label">Lo que salió</div>
+  <div class="ide-cal"><div class="ide-cal-row"><div class="ide-date"><small>dom</small>1 nov</div><div><span class="ide-fmt ide-fmt-car">Carrusel</span></div><div class="ide-piece">Columnas panelables XRF24CRF y XRF24CFZ<small>5.048 views · 135 interacciones</small></div><div class="ide-role">Pendiente de octubre</div><span class="ide-chip ide-chip-done">Publicado</span></div><div class="ide-cal-row"><div class="ide-date"><small>vie</small>6 nov</div><div><span class="ide-fmt ide-fmt-reel">Reel</span></div><div class="ide-piece">Las 3 promociones en Sukasa hasta el 7 de noviembre<small>3.969 views</small></div><div class="ide-role">Del plan</div><span class="ide-chip ide-chip-done">Publicado</span></div><div class="ide-cal-row"><div class="ide-date"><small>vie</small>6 nov</div><div><span class="ide-fmt ide-fmt-car">Carrusel</span></div><div class="ide-piece">Combo parrilla TPG3601-G + frigobar retro iGlace<small>1.203 views</small></div><div class="ide-role">Pieza de Sukasa, fuera del plan</div><span class="ide-chip ide-chip-done">Publicado</span></div><div class="ide-cal-row"><div class="ide-date"><small>vie</small>13 nov</div><div><span class="ide-fmt ide-fmt-reel">Reel</span></div><div class="ide-piece">Panelable XRF3016BBP de 456 litros<small>1.364 views · 5,92% de engagement</small></div><div class="ide-role">Del plan</div><span class="ide-chip ide-chip-done">Publicado</span></div><div class="ide-cal-row"><div class="ide-date"><small>jue</small>19 nov</div><div><span class="ide-fmt ide-fmt-reel">Reel</span></div><div class="ide-piece">Chef Henry Richardson: el tartar empieza en el refrigerador<small>5.552 views · mayor alcance del mes</small></div><div class="ide-role">Del plan: equipos en las clases del chef</div><span class="ide-chip ide-chip-done">Publicado</span></div><div class="ide-cal-row"><div class="ide-date"><small>mar</small>24 nov</div><div><span class="ide-fmt ide-fmt-car">Carrusel</span></div><div class="ide-piece">«El espacio de los dioses»: las cocinas THOR en Sukasa Quito<small>4.958 views · 67 compartidos</small></div><div class="ide-role">Adelanta la idea de espacios reales con las cocinas de las clases</div><span class="ide-chip ide-chip-done">Publicado</span></div><div class="ide-cal-row"><div class="ide-date"><small>mié</small>25 nov</div><div><span class="ide-fmt ide-fmt-car">Carrusel</span></div><div class="ide-piece">Micro videos: lo nuevo de THOR (5 equipos)<small>3.465 views</small></div><div class="ide-role">Del plan: línea completa en videos cortos, parte 1</div><span class="ide-chip ide-chip-done">Publicado</span></div><div class="ide-cal-row"><div class="ide-date"><small>vie</small>27 nov</div><div><span class="ide-fmt ide-fmt-reel">Reel</span></div><div class="ide-piece">Chef Henry Richardson: la encimera eléctrica de 9 niveles<small>11,34% de engagement, el más alto del mes</small></div><div class="ide-role">Del plan: reel de Henry, encimera</div><span class="ide-chip ide-chip-done">Publicado</span></div><div class="ide-cal-row"><div class="ide-date"><small>dom</small>29 nov</div><div><span class="ide-fmt ide-fmt-car">Carrusel</span></div><div class="ide-piece">Micro videos: del patio a la cocina<small>1.679 views · 6,51% de engagement</small></div><div class="ide-role">Del plan: línea completa, parte 2</div><span class="ide-chip ide-chip-done">Publicado</span></div><div class="ide-cal-row"><div class="ide-date"><small>lun</small>30 nov</div><div><span class="ide-fmt ide-fmt-reel">Reel</span></div><div class="ide-piece">Expectativa XRD48E: «Día perfecto para conocer la nueva»<small>Salió a las 21:35; sus métricas entran en el informe de diciembre</small></div><div class="ide-role">Sustituye al reel «Lo nuevo» del 23 nov</div><span class="ide-chip ide-chip-swap">Publicado</span></div></div>
+  <div class="subsection-label">Lo que cambió o quedó pendiente</div>
+  <div class="ide-cal"><div class="ide-cal-row"><div class="ide-date"><small>lun</small>23 nov</div><div><span class="ide-fmt ide-fmt-reel">Reel</span></div><div class="ide-piece">Lo nuevo de THOR: BBQ + panelables + cocina de 48”<small>Reel con los tres equipos nuevos</small></div><div class="ide-role">Sustituido por los reels de Henry y la expectativa de la XRD48E</div><span class="ide-chip ide-chip-swap">Sustituido</span></div><div class="ide-cal-row"><div class="ide-date"><small>mié</small>25 nov</div><div><span class="ide-fmt ide-fmt-car">Carrusel</span></div><div class="ide-piece">Encimera a inducción vs. eléctrica<small>Velocidad, eficiencia, seguridad, limpieza y menaje</small></div><div class="ide-role">Pasa a diciembre</div><span class="ide-chip ide-chip-hold">Remanente</span></div><div class="ide-cal-row"><div class="ide-date"><small>vie</small>27 nov</div><div><span class="ide-fmt ide-fmt-reel">Reel</span></div><div class="ide-piece">Black Friday<small>Formato libre según la marca</small></div><div class="ide-role">No salió: la fecha ya pasó</div><span class="ide-chip ide-chip-off">No aplica</span></div><div class="ide-cal-row"><div class="ide-date"><small>sáb</small>28 nov</div><div><span class="ide-fmt ide-fmt-car">Carrusel</span></div><div class="ide-piece">Espacios reales en hogares + video de THOR Global<small>Fotos horizontales, sin presión promocional</small></div><div class="ide-role">Pasa a diciembre</div><span class="ide-chip ide-chip-hold">Remanente</span></div></div>
+  <div class="subsection-label">Banco para diciembre</div>
+  <div class="ide-cal"><div class="ide-cal-row"><div class="ide-date"><small>mié</small>2 dic</div><div><span class="ide-fmt ide-fmt-car">Carrusel</span></div><div class="ide-piece">Últimas clases del chef: ¿qué receta quieres ver para estas fiestas?<small>Pregunta a la audiencia</small></div><div class="ide-role">Ya estaba en diciembre</div><span class="ide-chip ide-chip-hold">Diciembre</span></div><div class="ide-cal-row"><div class="ide-date"><small>vie</small>4 dic</div><div><span class="ide-fmt ide-fmt-reel">Reel</span></div><div class="ide-piece">Nueva parrilla o cocina: punto de venta y espacios reales<small>Encaja con el «de menos a más» de la XRD48E</small></div><div class="ide-role">Ya estaba en diciembre</div><span class="ide-chip ide-chip-hold">Diciembre</span></div><div class="ide-cal-row"><div class="ide-date"><small>lun</small>7 dic</div><div><span class="ide-fmt ide-fmt-reel">Reel</span></div><div class="ide-piece">Refrigeradora empotrable en espacios reales<small>Con imágenes de IA</small></div><div class="ide-role">Ya estaba en diciembre</div><span class="ide-chip ide-chip-hold">Diciembre</span></div></div>
+</section>
+
+<section class="section-block" id="tiktok">
+  <div class="section-title">TikTok: volvimos a publicar</div>
+  <div class="section-sub">La distribución de contenido en TikTok se reactivó el 26 de noviembre, después de cuatro meses de pausa</div>
+  <div class="kpi-grid kpi-grid-5" style="margin-bottom:22px;">
+    <div class="kpi-card primary"><div class="kpi-label">Última antes de la pausa</div><div class="kpi-value">29 jul</div><div class="kpi-qual">4 meses sin publicar</div></div>
+    <div class="kpi-card primary"><div class="kpi-label">Reactivación</div><div class="kpi-value">26 nov</div><div class="kpi-qual">desde Metricool</div></div>
+    <div class="kpi-card primary"><div class="kpi-label">Primer video</div><div class="kpi-value">1.195</div><div class="kpi-qual">views · mediana 2026: 1.030</div></div>
+    <div class="kpi-card primary"><div class="kpi-label">Programados</div><div class="kpi-value">14</div><div class="kpi-qual">hasta el 15 de enero</div></div>
+    <div class="kpi-card primary"><div class="kpi-label">Seguidores</div><div class="kpi-value">26.130</div><div class="kpi-qual">la cuenta con más audiencia de THOR en TikTok</div></div>
+  </div>
+  <div class="ide-grid">
+    <div class="ide-block"><div class="ide-block-l">Por qué estaba pausado</div><p>La pausa fue una decisión. Quedaba por definir si TikTok seguía como THOR Kitchen Ecuador o se reservaba para arrancar THOR Kitchen Global, con Colombia, Costa Rica y el resto de la región en el mismo canal. Además, en los meses de más actividad, los mensajes que preguntaban precio y punto de venta se quedaban sin respuesta.</p></div>
+    <div class="ide-block"><div class="ide-block-l">Etapa 1: ponernos al día</div><p>Republicamos los 15 reels de Instagram que nunca salieron en TikTok, a 2 por semana: miércoles y viernes a las 10:00, la mejor hora de la cuenta según Metricool. Navidad y Año Nuevo pasan al sábado.</p><p>Cada video sale del archivo original del editor en máxima calidad, no de la copia comprimida de Instagram. Las promociones que ya vencieron se publican igual, con «PROMOCIÓN FINALIZADA» en la primera línea.</p></div>
+    <div class="ide-block"><div class="ide-block-l">El método: texto inicial</div><p>Revisamos 155 videos de THOR: 26 de los 40 más vistos llevaban un texto al inicio con Ecuador o una ciudad. Por eso ahora cada video lo lleva: «El refrigerador que todo chef de Quito quisiera», «Así se siente una parrillada en Cuenca, Ecuador», «Así cambiaron una cocina vieja por una THOR Kitchen en Ecuador».</p></div>
+    <div class="ide-block"><div class="ide-block-l">Etapa 2: THOR Kitchen Global</div><p>El siguiente paso es convertir la cuenta en la vitrina de la región, con contenido de Ecuador, Colombia, Costa Rica y Panamá, cada pieza con su caption y su punto de venta local, distribuido desde Metricool. La cuenta de Ecuador ya tiene tres veces más audiencia en TikTok que la cuenta global de la marca. Para arrancar, las cuentas de cada país tienen que estar conectadas a Metricool.</p></div>
+  </div>
+  <div class="subsection-label">Calendario programado en Metricool</div>
+  <div class="ide-cal"><div class="ide-cal-row"><div class="ide-date"><small>mié</small>2 dic</div><div><span class="ide-fmt ide-fmt-tk">TikTok</span></div><div class="ide-piece">Así se siente una parrillada en Cuenca, Ecuador<small>Título de TikTok</small></div><div class="ide-role">10:00</div><span class="ide-chip ide-chip-hold">Programado</span></div><div class="ide-cal-row"><div class="ide-date"><small>vie</small>4 dic</div><div><span class="ide-fmt ide-fmt-tk">TikTok</span></div><div class="ide-piece">Así cambiaron una cocina vieja por una THOR Kitchen en Ecuador<small>Título de TikTok</small></div><div class="ide-role">10:00</div><span class="ide-chip ide-chip-hold">Programado</span></div><div class="ide-cal-row"><div class="ide-date"><small>mié</small>9 dic</div><div><span class="ide-fmt ide-fmt-tk">TikTok</span></div><div class="ide-piece">Instalamos el nuevo centro de bebidas THOR Kitchen<small>Título de TikTok</small></div><div class="ide-role">10:00</div><span class="ide-chip ide-chip-hold">Programado</span></div><div class="ide-cal-row"><div class="ide-date"><small>vie</small>11 dic</div><div><span class="ide-fmt ide-fmt-tk">TikTok</span></div><div class="ide-piece">Clases de cocina con el chef Henry Richardson en Sukasa<small>Título de TikTok</small></div><div class="ide-role">10:00</div><span class="ide-chip ide-chip-hold">Programado</span></div><div class="ide-cal-row"><div class="ide-date"><small>mié</small>16 dic</div><div><span class="ide-fmt ide-fmt-tk">TikTok</span></div><div class="ide-piece">THOR Kitchen × Pelikano en Sukasa Cuenca<small>Título de TikTok</small></div><div class="ide-role">10:00</div><span class="ide-chip ide-chip-hold">Programado</span></div><div class="ide-cal-row"><div class="ide-date"><small>vie</small>18 dic</div><div><span class="ide-fmt ide-fmt-tk">TikTok</span></div><div class="ide-piece">Una cocina con acabado Cartagena y equipos THOR Kitchen<small>Título de TikTok</small></div><div class="ide-role">10:00</div><span class="ide-chip ide-chip-hold">Programado</span></div><div class="ide-cal-row"><div class="ide-date"><small>mié</small>23 dic</div><div><span class="ide-fmt ide-fmt-tk">TikTok</span></div><div class="ide-piece">La chef Laura Pazos probó la línea THOR Kitchen<small>Título de TikTok</small></div><div class="ide-role">10:00</div><span class="ide-chip ide-chip-hold">Programado</span></div><div class="ide-cal-row"><div class="ide-date"><small>sáb</small>26 dic</div><div><span class="ide-fmt ide-fmt-tk">TikTok</span></div><div class="ide-piece">Día del Socio Sukasa con THOR Kitchen<small>Título de TikTok</small></div><div class="ide-role">10:00</div><span class="ide-chip ide-chip-hold">Programado</span></div><div class="ide-cal-row"><div class="ide-date"><small>mié</small>30 dic</div><div><span class="ide-fmt ide-fmt-tk">TikTok</span></div><div class="ide-piece">Así fue la instalación de la nueva vinera THOR Kitchen de 24”<small>Título de TikTok</small></div><div class="ide-role">10:00</div><span class="ide-chip ide-chip-hold">Programado</span></div><div class="ide-cal-row"><div class="ide-date"><small>sáb</small>2 ene</div><div><span class="ide-fmt ide-fmt-tk">TikTok</span></div><div class="ide-piece">El centro de bebidas y vinos THOR Kitchen de 24”<small>Título de TikTok</small></div><div class="ide-role">10:00</div><span class="ide-chip ide-chip-hold">Programado</span></div><div class="ide-cal-row"><div class="ide-date"><small>mié</small>6 ene</div><div><span class="ide-fmt ide-fmt-tk">TikTok</span></div><div class="ide-piece">La vinera THOR Kitchen con luz ámbar<small>Título de TikTok</small></div><div class="ide-role">10:00</div><span class="ide-chip ide-chip-hold">Programado</span></div><div class="ide-cal-row"><div class="ide-date"><small>vie</small>8 ene</div><div><span class="ide-fmt ide-fmt-tk">TikTok</span></div><div class="ide-piece">La cafetera HiHeat S7 de regalo con tu dupla THOR Kitchen<small>Título de TikTok</small></div><div class="ide-role">10:00</div><span class="ide-chip ide-chip-hold">Programado</span></div><div class="ide-cal-row"><div class="ide-date"><small>mié</small>13 ene</div><div><span class="ide-fmt ide-fmt-tk">TikTok</span></div><div class="ide-piece">Esto no es una alacena<small>Título de TikTok</small></div><div class="ide-role">10:00</div><span class="ide-chip ide-chip-hold">Programado</span></div><div class="ide-cal-row"><div class="ide-date"><small>vie</small>15 ene</div><div><span class="ide-fmt ide-fmt-tk">TikTok</span></div><div class="ide-piece">Las 3 promociones THOR Kitchen en Sukasa<small>Título de TikTok</small></div><div class="ide-role">10:00</div><span class="ide-chip ide-chip-hold">Programado</span></div></div>
+</section>
+<section class="section-block" id="audience">
+  <div class="section-title">Público</div>
+  <div class="section-sub">Datos demográficos de tus seguidores</div>
+  <div class="ctab-bar">
+    <button class="tab-btn active" onclick="switchAudTab('ig',this)">Instagram</button>
+    <button class="tab-btn" onclick="switchAudTab('fb',this)">Facebook</button>
+  </div>
+  <div class="comp-panel active" id="panel-aud-ig">
+    <div class="net-head"><span class="net-dot net-ig"></span><span class="net-name">Instagram</span></div>
+    <div class="aud-grid">
+      <div class="aud-card">
+        <div class="kpi-label">Seguidores</div>
+        <div class="aud-followers-value">40.310</div>
+        <div class="group-sublabel" style="margin-top:14px;">Edad y sexo</div>
+        <div class="aud-bars">
+          <div class="aud-bar-group">
+            <div class="aud-bar-pair">
+              <div class="aud-bar m" style="height:6%;"></div>
+              <div class="aud-bar f" style="height:6%;"></div>
+            </div>
+            <div class="aud-bar-age">18-24</div>
+          </div>
+          <div class="aud-bar-group">
+            <div class="aud-bar-pair">
+              <div class="aud-bar m" style="height:61%;"></div>
+              <div class="aud-bar f" style="height:57%;"></div>
+            </div>
+            <div class="aud-bar-age">25-34</div>
+          </div>
+          <div class="aud-bar-group">
+            <div class="aud-bar-pair">
+              <div class="aud-bar m" style="height:89%;"></div>
+              <div class="aud-bar f" style="height:100%;"></div>
+            </div>
+            <div class="aud-bar-age">35-44</div>
+          </div>
+          <div class="aud-bar-group">
+            <div class="aud-bar-pair">
+              <div class="aud-bar m" style="height:66%;"></div>
+              <div class="aud-bar f" style="height:80%;"></div>
+            </div>
+            <div class="aud-bar-age">45-54</div>
+          </div>
+          <div class="aud-bar-group">
+            <div class="aud-bar-pair">
+              <div class="aud-bar m" style="height:30%;"></div>
+              <div class="aud-bar f" style="height:41%;"></div>
+            </div>
+            <div class="aud-bar-age">55-64</div>
+          </div>
+          <div class="aud-bar-group">
+            <div class="aud-bar-pair">
+              <div class="aud-bar m" style="height:9%;"></div>
+              <div class="aud-bar f" style="height:14%;"></div>
+            </div>
+            <div class="aud-bar-age">65+</div>
+          </div>
+        </div>
+        <div class="aud-legend"><span><i class="dot-m"></i>Hombres 46,7%</span><span><i class="dot-f"></i>Mujeres 53,3%</span></div>
+      </div>
+      <div class="aud-card">
+        <div class="aud-list">
+          
+          <div class="aud-list-title">Principales países</div>
+          <div class="aud-row">
+            <div class="aud-row-label">Ecuador</div>
+            <div class="aud-row-track"><div class="aud-row-fill" style="width:100%;"></div></div>
+            <div class="aud-row-pct">69,3%</div>
+          </div>
+          <div class="aud-row">
+            <div class="aud-row-label">Venezuela</div>
+            <div class="aud-row-track"><div class="aud-row-fill" style="width:6%;"></div></div>
+            <div class="aud-row-pct">4,5%</div>
+          </div>
+          <div class="aud-row">
+            <div class="aud-row-label">Colombia</div>
+            <div class="aud-row-track"><div class="aud-row-fill" style="width:5%;"></div></div>
+            <div class="aud-row-pct">3,5%</div>
+          </div>
+          <div class="aud-row">
+            <div class="aud-row-label">México</div>
+            <div class="aud-row-track"><div class="aud-row-fill" style="width:4%;"></div></div>
+            <div class="aud-row-pct">2,9%</div>
+          </div>
+          <div class="aud-row">
+            <div class="aud-row-label">Argentina</div>
+            <div class="aud-row-track"><div class="aud-row-fill" style="width:4%;"></div></div>
+            <div class="aud-row-pct">2,7%</div>
+          </div>
+          <div class="aud-row">
+            <div class="aud-row-label">Brasil</div>
+            <div class="aud-row-track"><div class="aud-row-fill" style="width:3%;"></div></div>
+            <div class="aud-row-pct">1,9%</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="comp-panel" id="panel-aud-fb">
+    <div class="net-head"><span class="net-dot net-fb"></span><span class="net-name">Facebook</span></div>
+    <div class="aud-grid">
+      <div class="aud-card">
+        <div class="kpi-label">Seguidores</div>
+        <div class="aud-followers-value">20.211</div>
+        <div class="group-sublabel" style="margin-top:14px;">Edad y sexo</div>
+        <div class="aud-note">Metricool no expone el desglose por edad de esta red vía API — se muestra el total de género reportado en la app.</div>
+        
+      </div>
+      <div class="aud-card">
+        <div class="aud-list">
+          
+          <div class="aud-list-title">Principales países</div>
+          <div class="aud-row">
+            <div class="aud-row-label">Ecuador</div>
+            <div class="aud-row-track"><div class="aud-row-fill" style="width:100%;"></div></div>
+            <div class="aud-row-pct">78,3%</div>
+          </div>
+          <div class="aud-row">
+            <div class="aud-row-label">Estados Unidos</div>
+            <div class="aud-row-track"><div class="aud-row-fill" style="width:9%;"></div></div>
+            <div class="aud-row-pct">6,7%</div>
+          </div>
+          <div class="aud-row">
+            <div class="aud-row-label">Perú</div>
+            <div class="aud-row-track"><div class="aud-row-fill" style="width:4%;"></div></div>
+            <div class="aud-row-pct">3,3%</div>
+          </div>
+          <div class="aud-row">
+            <div class="aud-row-label">México</div>
+            <div class="aud-row-track"><div class="aud-row-fill" style="width:3%;"></div></div>
+            <div class="aud-row-pct">2,6%</div>
+          </div>
+          <div class="aud-row">
+            <div class="aud-row-label">Bolivia</div>
+            <div class="aud-row-track"><div class="aud-row-fill" style="width:2%;"></div></div>
+            <div class="aud-row-pct">1,8%</div>
+          </div>
+          <div class="aud-row">
+            <div class="aud-row-label">Colombia</div>
+            <div class="aud-row-track"><div class="aud-row-fill" style="width:2%;"></div></div>
+            <div class="aud-row-pct">1,7%</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section-block" id="competitors">
+  <div class="section-title">Competidores</div>
+  <div class="section-sub">Cómo te comparas con tu competencia (01 Nov 2026 – 30 Nov 2026)</div>
+  <div class="ctab-bar">
+    <button class="tab-btn active" onclick="switchCompTab('ig',this)">Instagram</button>
+  </div>
+  <div class="comp-panel active" id="panel-comp-ig">
+    <div class="net-head"><span class="net-dot net-ig"></span><span class="net-name">Instagram</span></div>
+    <div class="table-wrap"><table class="comp-table"><thead><tr><th>Cuenta</th><th>Seguidores</th><th>Posts</th><th>Reels</th><th>Interacciones por cada 1.000 seguidores</th></tr></thead><tbody>
+        <tr class="own-row"><td><a class="comp-link" href="https://www.instagram.com/thorkitchen.ec/" target="_blank" rel="noopener">Thor Kitchen Ecuador</a></td><td>40.310</td><td>5</td><td>4</td><td>0,134</td></tr>
+        <tr class=""><td><a class="comp-link" href="https://www.instagram.com/indurama_/" target="_blank" rel="noopener">Indurama</a></td><td>80.715</td><td>5</td><td>30</td><td>0,059</td></tr>
+        <tr class=""><td><a class="comp-link" href="https://www.instagram.com/teka.ecuador/" target="_blank" rel="noopener">Teka Ecuador</a></td><td>44.048</td><td>2</td><td>3</td><td>0,027</td></tr>
+    </tbody></table></div>
+    <div class="subsection-label" style="margin-top:20px;">Insights</div>
+    <div class="insights-box insights-box-ig"><ul><li>THOR tiene el engagement más alto por seguidor: <strong>0,134</strong>, frente a 0,059 de Indurama y 0,027 de Teka Ecuador, con la mitad de seguidores que Indurama.</li><li>Indurama publicó 30 reels en noviembre y THOR 4. Más volumen no le dio más interacción por seguidor.</li></ul></div>
+  </div>
+</section>
+
+<section class="section-block" id="ads">
+  <div class="section-title">Publicidad</div>
+  <div class="section-sub">Campañas de Meta Ads (Facebook e Instagram) · 01 Nov 2026 – 30 Nov 2026</div>
+  <div class="kpi-grid kpi-grid-6" style="margin-bottom:22px;"><div class="kpi-card primary"><div class="kpi-label">Campañas</div><div class="kpi-value">5</div><div class="kpi-qual">total</div></div><div class="kpi-card primary"><div class="kpi-label">Inversión total</div><div class="kpi-value">$549,94</div><div class="kpi-qual">total</div></div><div class="kpi-card primary"><div class="kpi-label">Impresiones</div><div class="kpi-value">1.118.569</div><div class="kpi-qual">total</div></div><div class="kpi-card primary"><div class="kpi-label">Alcance</div><div class="kpi-value">934.977</div><div class="kpi-qual">total</div></div><div class="kpi-card primary"><div class="kpi-label">Clics</div><div class="kpi-value">21.621</div><div class="kpi-qual">total</div></div><div class="kpi-card primary"><div class="kpi-label">CTR promedio</div><div class="kpi-value">1.93%</div><div class="kpi-qual">total</div></div></div>
+  <div class="table-wrap"><table class="comp-table"><thead><tr><th>Campaña</th><th>Objetivo</th><th>Inversión</th><th>Impresiones</th><th>Alcance</th><th>Clics</th><th>CPC</th><th>CTR</th><th>Resultados</th><th>Costo/Resultado</th></tr></thead><tbody>
+        <tr><td>Reconocimiento Vineras</td><td>Tráfico</td><td>$257,45</td><td>221.326</td><td>145.773</td><td>12.383</td><td>$0,02</td><td>5,59%</td><td>20.100 <span style="color:var(--faint);">(visitas al perfil)</span></td><td>$0,01</td></tr>
+        <tr><td>Reconocimiento 3 promos sukasa 7nov</td><td>Reconocimiento</td><td>$142,02</td><td>601.028</td><td>572.227</td><td>2.917</td><td>$0,05</td><td>0,49%</td><td>—</td><td>—</td></tr>
+        <tr><td>Tráfico a WEB SUKASA hasta 07NOV</td><td>Tráfico</td><td>$68,18</td><td>95.446</td><td>77.123</td><td>4.255</td><td>$0,02</td><td>4,46%</td><td>2.432 <span style="color:var(--faint);">(vistas de la página)</span></td><td>$0,03</td></tr>
+        <tr><td>Reconocimiento nueva panelable</td><td>Reconocimiento</td><td>$63,93</td><td>185.704</td><td>126.147</td><td>1.197</td><td>$0,05</td><td>0,64%</td><td>—</td><td>—</td></tr>
+        <tr><td>Tráfico al perfil equipos henry R y sukasa</td><td>Tráfico</td><td>$18,36</td><td>15.065</td><td>13.707</td><td>869</td><td>$0,02</td><td>5,77%</td><td>965 <span style="color:var(--faint);">(visitas al perfil)</span></td><td>$0,02</td></tr>
+  </tbody></table></div>
+  <div class="subsection-label" style="margin-top:20px;">Insights</div>
+  <div class="insights-box insights-box-ads"><ul><li>Vineras concentró el <strong>47% de la inversión de Ecuador</strong> ($257,45) y trajo 20.100 visitas al perfil, a $0,013 cada una.</li><li>La campaña de las 3 promociones llegó a <strong>572.227 personas</strong> por $142,02 (CPM de $0,24), el alcance más barato del mes.</li><li>La campaña de reconocimiento de la panelable arrancó el 25 de noviembre: 126.147 personas alcanzadas por $63,93.</li></ul></div>
+
+  <div class="bd-note">
+    <div class="bd-t">Aclaración: campaña Black Days de Colombia</div>
+    <p>En la misma cuenta publicitaria corrió en noviembre la campaña <strong>«VINTRAL | Black Days 2026 | WhatsApp CO»</strong>. No la configuramos nosotros: la armó Juan Marcelo como una prueba de configuración con la inteligencia artificial de Meta para el Black Weekend en Colombia, y terminó hoy, 1 de diciembre. Al ser de Colombia, no se suma a la inversión de THOR Kitchen Ecuador de arriba. Con ella, la cuenta gastó $1.145,12 en noviembre.</p>
+    <div class="bd-kpis">
+      <div><b>$595,18</b><span>inversión</span></div>
+      <div><b>99.131</b><span>impresiones</span></div>
+      <div><b>41.181</b><span>alcance</span></div>
+      <div><b>2.431</b><span>clics</span></div>
+      <div><b>384</b><span>conversaciones de WhatsApp ($1,55 c/u)</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="section-block" id="recos">
+  <div class="section-title">Recomendaciones</div>
+  <div class="section-sub">Basado en tus datos de Thor Kitchen · 01 Nov 2026 – 30 Nov 2026</div>
+  <div class="rec-card">
+    <div class="rec-top"><span class="platform-badge badge-ig">Instagram</span><span class="rec-title">Seguir con el chef y las cocinas reales de Sukasa</span><span class="data-chip">41% de las views del mes</span></div>
+    <div class="rec-body">Las piezas donde los equipos aparecen en uso real, con el chef y en las cocinas de Quito, fueron las que más llegaron y más se compartieron. La temporada de clases sigue en diciembre.</div>
+    <div class="rec-idea"><strong>Idea:</strong> Carrusel del 2 de diciembre: las últimas clases del chef con la pregunta «¿qué receta quieres ver para estas fiestas?».</div>
+  </div>
+  <div class="rec-card">
+    <div class="rec-top"><span class="platform-badge badge-fb">Facebook</span><span class="rec-title">Llevar a Facebook los carruseles que solo salieron en Instagram</span><span class="data-chip">Alcance en Facebook −71%</span></div>
+    <div class="rec-body">Tres de los cinco carruseles del mes (24, 25 y 29 nov) no llegaron a Facebook. Son las piezas que más vistas tuvieron en Instagram, así que en Facebook queda contenido probado sin publicar.</div>
+    <div class="rec-idea"><strong>Idea:</strong> Republicar en Facebook el carrusel de lo nuevo (25 nov) y el de «Del patio a la cocina» (29 nov) durante la primera semana de diciembre.</div>
+  </div>
+  <div class="rec-card">
+    <div class="rec-top"><span class="platform-badge badge-ig">Instagram</span><span class="platform-badge badge-fb">Facebook</span><span class="rec-title">Cocina de 48 pulgadas: de menos a más</span><span class="data-chip">7,76% de engagement del carrusel XRD48E en octubre</span></div>
+    <div class="rec-body">La XRD48E fue la mejor pieza de octubre y el 30 de noviembre salió su reel de expectativa. El siguiente paso es ir sumando detalle pieza a pieza, sin contarlo todo de una vez.</div>
+    <div class="rec-idea"><strong>Idea:</strong> Reel de la XRD48E en el punto de venta de Sukasa, con los dos hornos y la plancha en uso.</div>
+  </div>
+  <div class="rec-card">
+    <div class="rec-top"><span class="platform-badge badge-tk">TikTok</span><span class="rec-title">Medir el texto inicial en cada TikTok</span><span class="data-chip">1.195 views en el primer video</span></div>
+    <div class="rec-body">El método se apoya en que 26 de los 40 TikTok más vistos de THOR llevaban un texto inicial con Ecuador o una ciudad. Con 14 videos programados hay muestra para comprobarlo.</div>
+  </div>
+</section>
+
+</div></div>
+
+<script>
+  // INJECT CHART_DATA: one entry per SELECTED network. Keys per net:
+  //   canvas, color (bar color), labels[] (post dates), the metric arrays that net supports
+  //   (per-network chart tabs — IG/TikTok: views/reach/interactions/engagement; LinkedIn: impressions/interactions/engagement;
+  //    Facebook: impressions/reach/interactions/engagement; Threads: views/interactions/engagement; Pinterest: impressions/saves/clicks;
+  //    YouTube: views/watch_minutes/interactions; X: impressions/interactions/engagement — see pipeline Step 5),
+  //   titles[] (short post name for the tooltip) and urls[] (post link) — all aligned with labels[].
+  //
+  // ⚠️ CRITICAL — THIS IS JAVASCRIPT. Every string must be VALID JSON, or one bad
+  //   character breaks the ENTIRE <script>: no bars render AND nothing is clickable
+  //   (tabs, sidebar nav, chart clicks, download buttons all die together).
+  //   Post text is full of apostrophes ("didn't"), quotes and newlines. So:
+  //     • titles[]: take the post's FIRST LINE, collapse newlines to spaces, trim
+  //       to ~50 chars. Never paste full multi-line post content here.
+  //     • Use double-quoted strings; escape any " and \ ; remove \n \r \t.
+  //     • Safest: emit each value with JSON.stringify semantics. Emojis are OK
+  //       (the file is UTF-8). labels[] are dates (safe); numbers are bare, no quotes.
+  //   SAFETY VALVE: urls[] (post links) have no risky characters — only titles[]
+  //   does. If you can't guarantee titles[] is cleanly escaped, OMIT titles[]
+  //   entirely: the bars still draw and clicking a bar still opens the post; you
+  //   only lose the post name in the tooltip. A working chart beats a pretty tooltip.
+  const CHART_DATA = {"ig":{"canvas":"igChart","color":"#F5A8D8","labels":["1 Nov","6 Nov","6 Nov","13 Nov","19 Nov","24 Nov","25 Nov","27 Nov","29 Nov"],"views":[5048,1203,3969,1364,5552,4958,3465,1015,1679],"reach":[2723,636,3154,1031,4332,2525,1993,829,829],"interactions":[135,19,123,61,128,125,49,94,54],"engagement":[4.957767168564084,2.9874213836477987,3.8998097653772987,5.916585838991271,2.9547553093259467,4.9504950495049505,2.4586051179126946,11.338962605548854,6.513872135102533],"titles":["⚡ El refrigerador más impresionante de tu cocina …","¡El combo perfecto para tus asados y reuniones al…","¡Esta es tu señal para renovar tu cocina con Thor…","Esto no es una alacena 😏","Un gran tartar de atún no empieza en la tabla. Em…","Este es el espacio donde vas a sentir lo que es c…","Si ya conocías THOR Kitchen, todavía te faltaba c…","Si tu cocina solo conoce bajo, medio y alto, no e…","Hay marcas que hacen bien una sola cosa. THOR Kit…"],"urls":["https://www.instagram.com/p/DfNP_Y8IPKs/","https://www.instagram.com/p/DfapJixoDLx/","https://www.instagram.com/reel/DfYZ7YhT3bV/","https://www.instagram.com/reel/DfsxTZTkT8G/","https://www.instagram.com/reel/Df5zJuIjXdv/","https://www.instagram.com/p/DgGrKKUFL_h/","https://www.instagram.com/p/DgLJC7miGpU/","https://www.instagram.com/reel/DgP5yJ7hSEx/","https://www.instagram.com/p/DgVI8JDHPAE/"]},"tk":{"canvas":"tkChart","color":"#B4B2A9","labels":["27 Nov"],"views":[1195],"reach":[0],"interactions":[37],"engagement":[3.096234309623431],"titles":["El refrigerador que todo chef de Quito quisiera. …"],"urls":["https://www.tiktok.com/@thorkitchen.ec/video/7712635059358010676"]},"fb":{"canvas":"fbChart","color":"#A8C4F8","labels":["1 Nov","6 Nov","6 Nov","13 Nov","19 Nov","27 Nov","27 Nov"],"impressions":[1932,1314,0,600,327,159,180],"reach":[1267,852,0,0,0,0,0],"interactions":[13,7,0,19,5,2,3],"engagement":[3.7884767166535123,4.694835680751174,0,0,0,0,0],"titles":["⚡ El refrigerador más impresionante de tu cocina …","¡El combo perfecto para tus asados y reuniones al…","¡Esta es tu señal para renovar tu cocina con Thor…","Esto no es una alacena 😏 La panelable XRF3016BBP…","Un gran tartar de atún no empieza en la tabla. Em…","Si tu cocina solo conoce bajo, medio y alto, no e…","Si tu cocina solo conoce bajo, medio y alto, no e…"],"urls":["https://facebook.com/122130241682101591/posts/122248098050101591","https://facebook.com/122130241682101591/posts/122248750742101591","https://www.facebook.com/reel/1148822567584185/","https://www.facebook.com/reel/1658580585823989/","https://www.facebook.com/reel/1861531791545823/","https://www.facebook.com/reel/29228168126851743/","https://www.facebook.com/reel/2014531725910106/"]}};
+  const barColor={ig:'#F5A8D8',tk:'#B4B2A9',li:'#8BBEDD',fb:'#A8C4F8',yt:'#F3A6A2',x:'#B4B2A9',th:'#B4B2A9',pi:'#F0A6B4'};
+  const firstMetric={ig:'views',tk:'views',li:'impressions',fb:'impressions',yt:'views',x:'impressions',th:'views',pi:'impressions'};
+  const charts={}, inited={};
+
+  function chartOptions(){return{responsive:true,plugins:{legend:{display:false}},
+    scales:{x:{grid:{display:false},ticks:{font:{family:'Plus Jakarta Sans',size:11},color:'#6B7280'}},
+            y:{grid:{color:'rgba(45,26,41,0.06)'},ticks:{font:{family:'Plus Jakarta Sans',size:11},color:'#6B7280'}}}};}
+
+  function drawChart(key,metric){
+    const d=CHART_DATA[key]; if(!d) return;
+    if(!d[metric]) metric=['views','impressions','reach','engagement'].find(m=>d[m]);
+    const ctx=document.getElementById(d.canvas); if(!ctx) return;
+    if(charts[key]) charts[key].destroy();
+    const opts=chartOptions();
+    opts.onClick=(e,els)=>{ if(els.length){const u=d.urls&&d.urls[els[0].index]; if(u) window.open(u,'_blank','noopener');} };
+    opts.onHover=(e,els)=>{ e.native.target.style.cursor=els.length?'pointer':'default'; };
+    opts.plugins.tooltip={callbacks:{
+      title:(it)=>{const i=it[0].dataIndex; return (d.titles&&d.titles[i]?d.titles[i]+' · ':'')+d.labels[i];},
+      afterTitle:()=> d.urls ? 'Abrir publicación' : ''
+    }};
+    charts[key]=new Chart(ctx,{type:'bar',
+      data:{labels:d.labels,datasets:[{data:d[metric],backgroundColor:d.color||barColor[key],borderRadius:10,borderSkipped:'bottom',maxBarThickness:48}]},
+      options:opts});
+  }
+  function updateChart(key,metric,btn){
+    const panel=btn.closest('.tab-panel');
+    panel.querySelectorAll('.metric-tab-btn').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active'); drawChart(key,metric);
+  }
+
+  // Section 2 tabs (also lazy-inits each network's chart)
+  function switchTab(id,btn){
+    document.querySelectorAll('#month .tab-panel').forEach(p=>p.classList.remove('active'));
+    document.querySelectorAll('#month .tab-bar .tab-btn').forEach(b=>b.classList.remove('active'));
+    document.getElementById('tab-'+id).classList.add('active'); btn.classList.add('active');
+    if(!inited[id]){ inited[id]=true; drawChart(id, firstMetric[id]); }
+  }
+  // Section 1 (week) tabs — scoped, no charts
+  function switchWeekTab(id,btn){
+    const sec=document.getElementById('week');
+    sec.querySelectorAll('.comp-panel').forEach(p=>p.classList.remove('active'));
+    sec.querySelectorAll('.ctab-bar .tab-btn').forEach(b=>b.classList.remove('active'));
+    document.getElementById('panel-week-'+id).classList.add('active'); btn.classList.add('active');
+  }
+  // Section 3 (audience) tabs — scoped, no charts
+  function switchAudTab(id,btn){
+    const sec=document.getElementById('audience');
+    sec.querySelectorAll('.comp-panel').forEach(p=>p.classList.remove('active'));
+    sec.querySelectorAll('.ctab-bar .tab-btn').forEach(b=>b.classList.remove('active'));
+    document.getElementById('panel-aud-'+id).classList.add('active'); btn.classList.add('active');
+  }
+  // Section 4 (competitors) tabs — scoped, no charts
+  function switchCompTab(id,btn){
+    const sec=document.getElementById('competitors');
+    sec.querySelectorAll('.comp-panel').forEach(p=>p.classList.remove('active'));
+    sec.querySelectorAll('.ctab-bar .tab-btn').forEach(b=>b.classList.remove('active'));
+    document.getElementById('panel-comp-'+id).classList.add('active'); btn.classList.add('active');
+  }
+
+  // Downloads
+  function downloadHTML(){
+    const html='<!DOCTYPE html>\n'+document.documentElement.outerHTML;
+    const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([html],{type:'text/html;charset=utf-8'}));
+    a.download='dashboard-thor-kitchen.html'; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(()=>URL.revokeObjectURL(a.href),1500);
+  }
+  function downloadPDF(){
+    document.body.classList.add('printing');
+    Object.keys(CHART_DATA).forEach(k=>{ inited[k]=true; drawChart(k, firstMetric[k]); });
+    setTimeout(()=>window.print(), 400);
+  }
+  window.addEventListener('afterprint',()=>document.body.classList.remove('printing'));
+
+  // Mobile sidebar drawer — same menu, opened/closed on narrow screens instead
+  // of permanently splitting the viewport in two.
+  function toggleSidebar(){
+    document.querySelector('.sidebar').classList.toggle('open');
+    document.querySelector('.sidebar-backdrop').classList.toggle('open');
+  }
+  function closeSidebar(){
+    document.querySelector('.sidebar').classList.remove('open');
+    document.querySelector('.sidebar-backdrop').classList.remove('open');
+  }
+
+  // Sidebar smooth-scroll + active state
+  // NOTE: uses window.scrollTo({top,behavior:'smooth'}) rather than
+  // Element.scrollIntoView({behavior:'smooth'}) — Safari/WebKit silently
+  // no-ops the latter in some layouts (confirmed 2026-08-03: scrollIntoView's
+  // smooth option never scrolled, while window.scrollTo's did, same target).
+  document.querySelectorAll('.nav-item').forEach(link=>link.addEventListener('click',function(e){
+    e.preventDefault();
+    document.querySelectorAll('.nav-item').forEach(i=>i.classList.remove('active')); this.classList.add('active');
+    const t=document.querySelector(this.getAttribute('href'));
+    if(t){ const top=t.getBoundingClientRect().top+window.scrollY; window.scrollTo({top,behavior:'smooth'}); }
+    closeSidebar();
+  }));
+
+  // Draw the first month tab's chart on load
+  window.addEventListener('DOMContentLoaded',()=>{ const f=Object.keys(CHART_DATA)[0]; if(f){ drawChart(f, firstMetric[f]); inited[f]=true; } });
+</script>
+</body>
+</html>
