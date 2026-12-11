@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Dirección de producción · Clase navideña de Henry Richardson · 11 dic</title>
+<style>
+:root{
+  --ink:#0c0c0c; --ink2:#4b4b4b; --ink3:#7d7d7d;
+  --paper:#fff; --paper2:#f6f6f6; --line:#e2e2e2; --hard:#0c0c0c;
+  --gold:#FFC700; --goldink:#0c0c0c; --goldsoft:#FFF6D1;
+  --vert:#1F6FEB; --vertsoft:#E7F0FF;
+  --horz:#E8480F; --horzsoft:#FFEDE5;
+  --foto:#7C3AED; --fotosoft:#F1E9FE;
+  --ok:#12833F; --oksoft:#E4F6EA;
+}
+@media (prefers-color-scheme:dark){:root{
+  --ink:#f2f2f2; --ink2:#b6b6b6; --ink3:#8b8b8b;
+  --paper:#0c0c0c; --paper2:#171717; --line:#2c2c2c; --hard:#f2f2f2;
+  --gold:#FFC700; --goldink:#0c0c0c; --goldsoft:#332900;
+  --vert:#6AA5FF; --vertsoft:#0E1E33;
+  --horz:#FF7A45; --horzsoft:#331509;
+  --foto:#B98BFF; --fotosoft:#20132F;
+  --ok:#4ADE80; --oksoft:#0D2417;
+}}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);line-height:1.55;
+ -webkit-font-smoothing:antialiased;
+ font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,Helvetica,Arial,sans-serif}
+img{max-width:100%;display:block}
+a{color:inherit}
+.wrap{max-width:960px;margin:0 auto;padding:0 18px}
+
+/* ============ HEADER ============ */
+header{background:#0c0c0c;color:#fff;padding:24px 0 0;position:relative;overflow:hidden}
+header::after{content:"";position:absolute;left:0;right:0;bottom:0;height:5px;background:var(--gold)}
+.htop{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.logo{width:124px}
+.rolebadge{background:var(--gold);color:#0c0c0c;padding:7px 13px;font-size:11px;font-weight:800;
+ letter-spacing:.09em;text-transform:uppercase;line-height:1.35}
+.rolebadge small{display:block;font-size:9.5px;font-weight:700;opacity:.72;letter-spacing:.08em}
+h1{font-size:clamp(28px,7vw,46px);line-height:1;letter-spacing:-.035em;font-weight:850;
+ margin:22px 0 0}
+h1 em{font-style:normal;color:var(--gold)}
+.hsub{margin:13px 0 22px;font-size:14.5px;color:rgba(255,255,255,.75);max-width:58ch}
+.hsub b{color:#fff;font-weight:650}
+
+.ficha{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:1px;
+ background:rgba(255,255,255,.16);border-top:1px solid rgba(255,255,255,.16);margin-bottom:22px}
+.ficha div{background:#0c0c0c;padding:13px 14px 14px}
+.ficha span{display:block;font-size:9px;letter-spacing:.18em;text-transform:uppercase;
+ color:rgba(255,255,255,.5);margin-bottom:5px;font-weight:700}
+.ficha b{font-size:14px;font-weight:700;line-height:1.28;display:block}
+.ficha b.hl{color:var(--gold)}
+
+/* ============ NAV ============ */
+nav{position:sticky;top:0;z-index:50;background:var(--paper);border-bottom:1px solid var(--line)}
+nav .row{max-width:960px;margin:0 auto;padding:9px 18px;display:flex;gap:6px;overflow-x:auto;
+ scrollbar-width:none}
+nav .row::-webkit-scrollbar{display:none}
+nav a{text-decoration:none;white-space:nowrap;font-size:12.5px;font-weight:700;padding:6px 12px;
+ border:1px solid var(--line);border-radius:999px;color:var(--ink2);background:var(--paper2)}
+nav a:hover{border-color:var(--hard);color:var(--ink)}
+nav a.on{background:var(--hard);border-color:var(--hard);color:var(--paper)}
+
+/* ============ SECCIONES ============ */
+section{padding:40px 0 4px;scroll-margin-top:56px}
+.eyebrow{display:inline-block;font-size:10px;letter-spacing:.2em;text-transform:uppercase;
+ font-weight:800;margin:0 0 9px;background:var(--gold);color:var(--goldink);padding:4px 9px}
+h2{font-size:clamp(21px,4.4vw,29px);letter-spacing:-.025em;font-weight:850;margin:0 0 7px;line-height:1.1}
+.lede{color:var(--ink2);font-size:14.5px;margin:0 0 22px;max-width:64ch}
+.lede b{color:var(--ink);font-weight:700}
+
+/* ============ ENTREGABLES ============ */
+.deliv{border:1px solid var(--line);border-left:6px solid var(--c);border-radius:4px;
+ margin-bottom:14px;overflow:hidden;background:var(--paper)}
+.deliv.v{--c:var(--vert);--cs:var(--vertsoft)}
+.deliv.h{--c:var(--horz);--cs:var(--horzsoft)}
+.deliv.f{--c:var(--foto);--cs:var(--fotosoft)}
+.dhead{display:flex;align-items:center;gap:12px;padding:13px 15px;background:var(--cs);
+ border-bottom:1px solid var(--line);flex-wrap:wrap}
+.dletter{width:30px;height:30px;flex:0 0 30px;background:var(--c);color:#fff;font-size:15px;
+ font-weight:850;display:flex;align-items:center;justify-content:center;border-radius:3px}
+.dtitle{font-size:15.5px;font-weight:800;letter-spacing:-.015em;flex:1;min-width:150px;line-height:1.25}
+.fmt{display:flex;align-items:center;gap:6px;font-size:10.5px;font-weight:800;letter-spacing:.07em;
+ color:var(--c);white-space:nowrap}
+.fmt svg{width:15px;height:15px;fill:var(--c);flex:0 0 15px}
+.prog{font-size:11px;font-weight:800;color:var(--c);background:var(--paper);
+ border:1px solid var(--c);padding:3px 8px;border-radius:999px;white-space:nowrap}
+.dbody{padding:15px 15px 4px}
+.dbody p{margin:0 0 13px;font-size:14.5px;color:var(--ink2)}
+.dbody p b{color:var(--ink);font-weight:700}
+.callout{background:var(--cs);border-left:3px solid var(--c);padding:11px 13px;
+ font-size:13.5px;margin:0 0 14px}
+.callout b{font-weight:800}
+
+ul.shots{list-style:none;margin:0 0 12px;padding:0}
+ul.shots li{border-bottom:1px solid var(--line)}
+ul.shots li:last-child{border-bottom:0}
+ul.shots label{display:flex;gap:11px;align-items:flex-start;padding:10px 2px;cursor:pointer;
+ -webkit-tap-highlight-color:transparent}
+ul.shots input{appearance:none;-webkit-appearance:none;margin:2px 0 0;width:19px;height:19px;
+ flex:0 0 19px;border:2px solid var(--ink3);border-radius:4px;cursor:pointer;position:relative;
+ background:var(--paper);transition:.12s}
+ul.shots input:checked{background:var(--c);border-color:var(--c)}
+ul.shots input:checked::after{content:"";position:absolute;left:5px;top:1px;width:5px;height:10px;
+ border:solid #fff;border-width:0 2.5px 2.5px 0;transform:rotate(45deg)}
+ul.shots .txt{flex:1;font-size:14.5px;font-weight:650;line-height:1.4}
+ul.shots .txt em{display:block;font-style:normal;color:var(--ink3);font-size:13px;
+ font-weight:400;margin-top:2px}
+ul.shots input:checked ~ .txt{opacity:.45;text-decoration:line-through}
+ul.shots input:checked ~ .txt em{text-decoration:none}
+
+/* ============ GUION ============ */
+.script{background:#0c0c0c;color:#fff;padding:26px 22px;border-top:5px solid var(--gold);margin:0 0 18px}
+.script .slab{font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--gold);
+ margin:0 0 12px;font-weight:800}
+.script .line{font-size:clamp(17px,3.6vw,22px);line-height:1.45;font-weight:650;
+ letter-spacing:-.018em;margin:0}
+.script .note{font-size:12.5px;color:rgba(255,255,255,.58);margin:16px 0 0;line-height:1.5}
+.steps{counter-reset:s;list-style:none;padding:0;margin:0 0 16px}
+.steps li{counter-increment:s;position:relative;padding:12px 0 12px 44px;
+ border-bottom:1px solid var(--line);font-size:14.5px}
+.steps li:last-child{border-bottom:0}
+.steps li::before{content:counter(s);position:absolute;left:0;top:12px;width:28px;height:28px;
+ background:var(--gold);color:#0c0c0c;font-size:13px;font-weight:850;border-radius:50%;
+ display:flex;align-items:center;justify-content:center}
+.steps li b{font-weight:800;display:block;margin-bottom:1px}
+.steps li span{color:var(--ink2)}
+.steps li span u{text-decoration:none;background:var(--goldsoft);padding:1px 5px;font-weight:800;color:var(--ink)}
+
+/* ============ EQUIPOS ============ */
+.gear{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.gear div{border:1px solid var(--line);border-top:4px solid var(--gold);padding:14px 15px;border-radius:4px}
+.gear b{display:block;font-size:15px;font-weight:800;letter-spacing:-.015em}
+.gear span{display:block;font-size:13px;color:var(--ink2);margin-top:4px}
+
+/* ============ REFERENCIAS ============ */
+.refgrid{display:grid;grid-template-columns:1fr;gap:12px}
+@media(min-width:720px){.refgrid{grid-template-columns:1fr 1fr}}
+.ref{display:flex;gap:0;border:1px solid var(--line);border-radius:5px;overflow:hidden;
+ background:var(--paper)}
+.ref:hover{border-color:var(--hard)}
+.rthumb{position:relative;flex:0 0 108px;width:108px;display:block;background:var(--paper2);
+ text-decoration:none}
+.rthumb img{width:100%;height:100%;object-fit:cover;min-height:100%}
+.rplay{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:34px;height:34px;
+ border-radius:50%;background:rgba(0,0,0,.55);border:1.5px solid rgba(255,255,255,.9);
+ display:flex;align-items:center;justify-content:center}
+.rplay::after{content:"";border-left:10px solid #fff;border-top:6.5px solid transparent;
+ border-bottom:6.5px solid transparent;margin-left:3px}
+.rbody{flex:1;padding:12px 13px;min-width:0}
+.rtop{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin-bottom:6px}
+.tick{font-size:9.5px;font-weight:800;letter-spacing:.06em;padding:3px 7px;border-radius:3px;
+ background:var(--oksoft);color:var(--ok);white-space:nowrap;text-transform:uppercase}
+.tick.star{background:var(--gold);color:var(--goldink)}
+.tick.warn{background:var(--paper2);color:var(--ink3);border:1px solid var(--line)}
+.tick.mold{background:var(--vertsoft);color:var(--vert)}
+.rdate{font-size:10.5px;color:var(--ink3);letter-spacing:.05em;text-transform:uppercase;font-weight:700}
+.ref h3{font-size:14.5px;font-weight:800;letter-spacing:-.015em;margin:0 0 4px;line-height:1.25}
+.ref p{font-size:12.8px;color:var(--ink2);margin:0 0 9px;line-height:1.45}
+.ref p b{color:var(--ink);font-weight:700}
+.rtags{display:flex;flex-wrap:wrap;gap:4px;margin:0 0 10px}
+.rtags span{font-size:10px;font-weight:700;padding:2px 6px;background:var(--paper2);
+ border:1px solid var(--line);border-radius:3px;color:var(--ink2)}
+.igbtn{display:inline-flex;align-items:center;gap:7px;text-decoration:none;font-size:12.5px;
+ font-weight:800;background:var(--hard);color:var(--paper);padding:8px 13px;border-radius:4px;
+ -webkit-tap-highlight-color:transparent}
+.igbtn:hover{background:var(--gold);color:var(--goldink)}
+.igbtn svg{width:14px;height:14px;fill:currentColor;flex:0 0 14px}
+
+/* ============ HOY ============ */
+.today{display:flex;gap:14px;border:1px solid var(--line);border-left:6px solid var(--gold);
+ border-radius:5px;overflow:hidden;margin:0 0 22px;background:var(--paper)}
+.today img{flex:0 0 96px;width:96px;object-fit:cover}
+.today div{padding:13px 14px}
+.today .tl{font-size:10px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;
+ color:var(--ink3);margin-bottom:4px}
+.today h3{margin:0 0 4px;font-size:16px;font-weight:850;letter-spacing:-.02em}
+.today p{margin:0;font-size:13px;color:var(--ink2)}
+
+/* ============ REGLAS ============ */
+.rules{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+.rules li{padding:12px 14px 12px 42px;border:1px solid var(--line);border-radius:4px;
+ font-size:14px;position:relative;background:var(--paper)}
+.rules li::before{position:absolute;left:12px;top:11px;width:20px;height:20px;border-radius:50%;
+ display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;color:#fff}
+.rules li.do{border-left:4px solid var(--ok)}
+.rules li.do::before{content:"✓";background:var(--ok)}
+.rules li.dont{border-left:4px solid var(--horz)}
+.rules li.dont::before{content:"✕";background:var(--horz)}
+.rules li b{font-weight:800}
+
+.resetbar{display:flex;justify-content:flex-end;padding:8px 0 0}
+.resetbar button{font:inherit;font-size:12px;font-weight:700;color:var(--ink3);background:none;
+ border:1px solid var(--line);border-radius:999px;padding:6px 13px;cursor:pointer}
+.resetbar button:hover{border-color:var(--hard);color:var(--ink)}
+
+footer{border-top:5px solid var(--gold);margin-top:38px;padding:22px 0 48px;
+ font-size:12px;color:var(--ink3);line-height:1.75}
+footer b{color:var(--ink2)}
+
+@media print{
+  nav,.resetbar{display:none}
+  header,.script{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .deliv,.ref{break-inside:avoid}
+}
+
+.timeline{list-style:none;margin:0 0 8px;padding:0;border-left:3px solid var(--gold)}
+.timeline li{padding:0 0 16px 18px;position:relative}
+.timeline li::before{content:"";position:absolute;left:-8px;top:5px;width:13px;height:13px;border-radius:50%;background:var(--gold)}
+.timeline b{display:block;font-size:15px;font-weight:800}
+.timeline span{color:var(--ink2);font-size:14px}
+.qs{counter-reset:q;list-style:none;padding:0;margin:0 0 14px}
+.qs li{counter-increment:q;border:1px solid var(--line);border-radius:4px;padding:13px 15px 13px 56px;margin-bottom:10px;position:relative;background:var(--paper2)}
+.qs li::before{content:counter(q);position:absolute;left:14px;top:12px;width:28px;height:28px;background:var(--gold);color:#0c0c0c;font-weight:850;display:flex;align-items:center;justify-content:center;border-radius:3px}
+.qs b{display:block;font-size:15.5px;margin-bottom:4px}
+.qs span{color:var(--ink2);font-size:13.5px}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <div class="htop">
+      <img class="logo" alt="THOR Kitchen" src="logo-thor.png">
+      <div class="rolebadge">Martín · Video y foto<small>Material en bruto, sin edición</small></div>
+    </div>
+    <h1>Dirección de <em>producción</em></h1>
+    <p class="hsub">Clase de cocina navideña del chef <b>Henry Richardson</b> en una cocina de Sukasa equipada con <b>THOR Kitchen</b>. Es la <b>última clase de la temporada</b>: hay que aprovecharla al máximo.</p>
+    <div class="ficha">
+      <div><span>Fecha</span><b>Viernes 11 dic 2026</b></div>
+      <div><span>Llegada</span><b class="hl">2:50 p.m. puntual</b></div>
+      <div><span>Inicio de la clase</span><b>4:00 p.m.</b></div>
+      <div><span>Lugar</span><b>Sukasa Quito · Daniel te confirma el local</b></div>
+      <div><span>Receta</span><b>Navideña o de fin de año · la cuenta Henry</b></div>
+      <div><span>Entregables</span><b>Video vertical · 6 tomas horizontales · 15 a 20 fotos</b></div>
+    </div>
+  </div>
+</header>
+
+<nav><div class="row">
+  <a href="#horario" class="on">1 · Horario</a>
+  <a href="#preguntas">2 · Preguntas a Henry</a>
+  <a href="#entregables">3 · Qué grabar</a>
+  <a href="#equipos">4 · Equipos</a>
+  <a href="#reglas">5 · Reglas</a>
+  <a href="#referencia">6 · Referencia</a>
+</div></nav>
+
+<div class="wrap">
+
+<section id="horario">
+  <p class="eyebrow">La jornada</p>
+  <h2>Llegamos una hora antes</h2>
+  <p class="lede">La hora previa es para conversar con Henry y grabar su explicación con calma, antes de que llegue la gente.</p>
+  <ul class="timeline">
+    <li><b>2:50 p.m. · Llegada</b><span>Arma el equipo, revisa la luz y deja lista la configuración (la misma para vertical y horizontal).</span></li>
+    <li><b>3:00 p.m. · Coordinación con Henry</b><span>Que te cuente qué receta va a preparar y qué equipos THOR va a usar. Así sabes qué momentos no te puedes perder.</span></li>
+    <li><b>3:15 a 3:45 p.m. · Henry explica la receta (bloque A)</b><span>Las preguntas de la sección 2, más los insertos de ingredientes y equipos.</span></li>
+    <li><b>3:45 a 4:00 p.m. · El espacio antes de la clase</b><span>Cocina lista, mesón con ingredientes, gente llegando y sentándose.</span></li>
+    <li><b>4:00 p.m. en adelante · La clase</b><span>B-roll vertical, las 6 tomas fijas en horizontal y las fotos.</span></li>
+    <li><b>Al final · El plato terminado</b><span>Pídele a Henry un minuto con el plato antes de servirlo, para el video y las fotos gastronómicas.</span></li>
+  </ul>
+</section>
+
+<section id="preguntas">
+  <p class="eyebrow">Bloque A · conversación</p>
+  <h2>Lo que le preguntas a Henry</h2>
+  <p class="lede">No es un guion para memorizar: son preguntas para que Henry hable con soltura. <b>Pídele que repita la pregunta en su respuesta</b> («Hoy vamos a preparar…») para que cada respuesta se entienda sola. Mientras él habla, tú en silencio.</p>
+  <ol class="qs">
+    <li><b>«Chef, ¿qué nos vas a preparar hoy y por qué escogiste esta receta para Navidad o fin de año?»</b><span>Que la nombre con claridad y cuente qué la hace especial para estas fechas.</span></li>
+    <li><b>«¿Qué ingredientes necesitamos? Cuéntanos uno por uno.»</b><span>Que los vaya señalando o tomando del mesón. Aprovecha para los insertos de cada uno.</span></li>
+    <li><b>«¿Cómo se prepara, y qué equipo THOR usas en cada paso?»</b><span>Que diga en qué equipo y a qué potencia o temperatura. Por ejemplo: «esta hornilla a potencia media para que el guiso hierva suave y se cocine parejo», o «el horno a 180 grados por 40 minutos».</span></li>
+    <li><b>«¿Qué consejo le das a alguien que la va a hacer en casa para que le salga perfecta?»</b><span>El truco del chef. Suele ser la mejor frase de toda la pieza.</span></li>
+  </ol>
+</section>
+
+<section id="entregables">
+  <p class="eyebrow">El encargo</p>
+  <h2>Qué hay que traerse de la clase</h2>
+  <p class="lede">Cuatro bloques. El <b>A</b> es el corazón de la pieza: Henry explicando la receta. Los demás la acompañan. Tú grabas y fotografías; la edición la hacemos nosotros, así que <b>graba de más</b>. Marca cada toma cuando la consigas.</p>
+
+  <div class="deliv v">
+    <div class="dhead">
+      <div class="dletter">A</div>
+      <div class="dtitle">Henry nos cuenta la receta antes de cocinar</div>
+      <div class="fmt"><svg viewBox="0 0 24 24"><rect x="8" y="2" width="8" height="20" rx="1.5"/></svg>9:16 VERTICAL</div>
+      <div class="prog" data-prog="A">0/4</div>
+    </div>
+    <div class="dbody">
+      <div class="callout"><b>Se graba entre las 3:00 y las 3:45, antes de que empiece la clase.</b> Que sea una conversación natural: Henry contándonos qué va a cocinar, ingrediente por ingrediente. No importa que se trabe ni que haya pausas: en edición lo juntamos.</div>
+      <ul class="shots" data-block="A">
+<li><label><input type="checkbox"><span class="txt">Plano medio de Henry respondiendo<em>La cocina THOR de fondo, que se reconozcan los equipos. Cámara a la altura del pecho.</em></span></label></li>
+<li><label><input type="checkbox"><span class="txt">Segundo ángulo de las mismas respuestas<em>Más cerrado o desde el otro lado, para que en edición podamos cortar sin salto.</em></span></label></li>
+<li><label><input type="checkbox"><span class="txt">Insertos de cada ingrediente mientras lo nombra<em>Sobre el mesón: cenital y a 45°. Si los va señalando o tomando con la mano, mejor.</em></span></label></li>
+<li><label><input type="checkbox"><span class="txt">Insertos de los equipos que va a usar<em>La hornilla, el horno o la perilla de la que habla, todavía en reposo.</em></span></label></li>
+      </ul>
+      <p><b>El audio manda en este bloque.</b> Micrófono de solapa si hay. Si no, acércate y graba en el momento más silencioso, antes de que llegue la gente.</p>
+    </div>
+  </div>
+
+  <div class="deliv v">
+    <div class="dhead">
+      <div class="dletter">B</div>
+      <div class="dtitle">Toda la preparación, de principio a fin</div>
+      <div class="fmt"><svg viewBox="0 0 24 24"><rect x="8" y="2" width="8" height="20" rx="1.5"/></svg>9:16 VERTICAL</div>
+      <div class="prog" data-prog="B">0/7</div>
+    </div>
+    <div class="dbody">
+      <p>Desde las 4:00 tú solo grabas. <b>Alterna planos amplios y cerrados</b> y muévete por el espacio: no te quedes en un solo punto.</p>
+      <ul class="shots" data-block="B">
+<li><label><input type="checkbox"><span class="txt">Amplias de la cocina en clase<em>Henry, sus ayudantes y el público en un solo cuadro.</em></span></label></li>
+<li><label><input type="checkbox"><span class="txt">Henry con su equipo de cocina<em>Los chefs trabajando juntos, pasándose cosas, coordinándose.</em></span></label></li>
+<li><label><input type="checkbox"><span class="txt">El público<em>Gente atenta, tomando fotos, probando. Que se sienta la casa llena.</em></span></label></li>
+<li><label><input type="checkbox"><span class="txt">Close-ups de acción<em>Cortar, mezclar, saltear, verter, vapor, burbujas, textura.</em></span></label></li>
+<li><label><input type="checkbox"><span class="txt">Los equipos THOR en uso<em>Perilla girando, hornilla encendiéndose, panel del horno, puerta abriéndose, luz interior.</em></span></label></li>
+<li><label><input type="checkbox"><span class="txt">El emplatado<em>Las manos de Henry armando el plato, cerca y sin prisa.</em></span></label></li>
+<li><label><input type="checkbox"><span class="txt">El plato terminado, bonito<em>Giro lento alrededor, cenital y a ras del mesón. <b>Antes de que se sirva o se lo coman.</b></em></span></label></li>
+      </ul>
+      
+    </div>
+  </div>
+
+  <div class="deliv h">
+    <div class="dhead">
+      <div class="dletter">C</div>
+      <div class="dtitle">Seis tomas fijas para un carrusel «así se siente cocinar aquí»</div>
+      <div class="fmt"><svg viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="10" rx="1.5"/></svg>16:9 HORIZONTAL</div>
+      <div class="prog" data-prog="C">0/6</div>
+    </div>
+    <div class="dbody">
+      <div class="callout"><b>Pedido especial.</b> Vamos a armar un carrusel que muestre, en primera persona, cómo se siente cocinar en la cocina del chef junto a chefs profesionales. Para eso necesitamos <b>6 tomas en horizontal, con la cámara quieta</b>: sin paneo, sin zoom, sin reencuadre. <b>De 3 a 5 segundos cada una, no más.</b> Si tiembla un poco no pasa nada, lo estabilizamos en edición. Lo que importa es que muestre un momento que está pasando.</div>
+      <ul class="shots" data-block="C">
+<li><label><input type="checkbox"><span class="txt">Close-up de la olla o sartén en la hornilla<em>Algo hirviendo, dorándose o salteándose. Que se vea la hornilla THOR.</em></span></label></li>
+<li><label><input type="checkbox"><span class="txt">Amplia de toda la cocina<em>Todos los equipos THOR en una sola pasada, con los chefs trabajando.</em></span></label></li>
+<li><label><input type="checkbox"><span class="txt">Desde el público hacia el frente<em>Cámara detrás de los asistentes: hombros y nucas en primer plano, los chefs cocinando al fondo. Como si estuvieras sentado en la clase.</em></span></label></li>
+<li><label><input type="checkbox"><span class="txt">Ingredientes mezclándose<em>Un bowl, una batidora o una sartén, en cenital o a 45°.</em></span></label></li>
+<li><label><input type="checkbox"><span class="txt">Henry indicando algo<em>Plano medio: explicando con las manos, señalando la olla o corrigiendo a un ayudante.</em></span></label></li>
+<li><label><input type="checkbox"><span class="txt">El emplatado o el plato final<em>Las manos terminando el plato sobre el mesón, con la cocina desenfocada atrás.</em></span></label></li>
+      </ul>
+      
+    </div>
+  </div>
+
+  <div class="deliv f">
+    <div class="dhead">
+      <div class="dletter">D</div>
+      <div class="dtitle">Fotografía: entre 15 y 20 fotos</div>
+      <div class="fmt"><svg viewBox="0 0 24 24"><path d="M9 3l-1.5 2H4a2 2 0 00-2 2v11a2 2 0 002 2h16a2 2 0 002-2V7a2 2 0 00-2-2h-3.5L15 3H9zm3 5.5a5 5 0 110 10 5 5 0 010-10z"/></svg>FOTO</div>
+      <div class="prog" data-prog="D">0/4</div>
+    </div>
+    <div class="dbody">
+      <p>Cuando haya oportunidad, sin frenar el video. <b>Momentos reales, no poses.</b> Con 15 a 20 fotos buenas es suficiente.</p>
+      <ul class="shots" data-block="D">
+<li><label><input type="checkbox"><span class="txt">Acción de los chefs con los equipos THOR · unas 8<em>Henry y su equipo cocinando en la encimera, abriendo el horno, junto a la refrigeradora. Que se vean bien la marca y los equipos.</em></span></label></li>
+<li><label><input type="checkbox"><span class="txt">Ingredientes · unas 4<em>El mise en place sobre el mesón, colores, texturas, de cerca.</em></span></label></li>
+<li><label><input type="checkbox"><span class="txt">El plato final · unas 5<em>Gastronómicas: cenital, 45° y de cerca. Limpia los bordes del plato antes de disparar.</em></span></label></li>
+<li><label><input type="checkbox"><span class="txt">Ambiente · unas 3<em>El público atento, Henry explicando, la sala llena.</em></span></label></li>
+      </ul>
+      
+    </div>
+  </div>
+  <div class="resetbar"><button id="reset">Reiniciar checklist</button></div>
+</section>
+
+<section id="equipos">
+  <p class="eyebrow">No negociable</p>
+  <h2>Los equipos THOR tienen que verse</h2>
+  <p class="lede">Toda la cocina es THOR Kitchen. Cada equipo que Henry use tiene que quedar <b>en uso y en primer plano</b>, no solo de fondo. Si alguno no entra en la receta, sácale igual su toma de detalle antes de irte.</p>
+  <div class="gear">
+    <div><b>Encimera</b><span>La estrella. La hornilla encendida, la perilla o el panel cambiando de potencia, la olla en acción.</span></div>
+    <div><b>Horno</b><span>Puerta abriéndose, luz interior, el plato entrando o saliendo.</span></div>
+    <div><b>Refrigeradora</b><span>Abrirla, interior iluminado, sacar ingredientes.</span></div>
+    <div><b>Campana y el resto</b><span>Al menos un plano de detalle de cada uno, con el logo visible.</span></div>
+  </div>
+</section>
+
+<section id="reglas">
+  <p class="eyebrow">En el set</p>
+  <h2>Reglas de oro</h2>
+  <ul class="rules">
+    <li class="do"><b>Puntualidad.</b> A las 3:00 p.m. ya tienes que estar conversando con Henry.</li>
+    <li class="do"><b>Vertical nativo para A y B, horizontal nativo para C.</b> Nada de recortar después.</li>
+    <li class="do"><b>Misma configuración toda la jornada.</b> Resolución, fps y perfil de color iguales en todo.</li>
+    <li class="do"><b>Muévete con libertad.</b> Pasar entre el público o detrás de los chefs está permitido. No pierdas una toma por timidez.</li>
+    <li class="do"><b>El plato final, antes de servir.</b> Pide ese minuto con tiempo y limpia los bordes.</li>
+    <li class="dont"><b>No muevas la cámara en las 6 tomas horizontales.</b> Quieta, de 3 a 5 segundos, y a la siguiente.</li>
+    <li class="dont"><b>No interrumpas a Henry mientras responde.</b> Si se traba, que siga o que repita la frase: lo arreglamos en edición.</li>
+    <li class="dont"><b>No te vayas sin las tomas de detalle de los equipos</b>, aunque no se hayan usado en la receta.</li>
+  </ul>
+</section>
+
+<section id="referencia">
+  <p class="eyebrow">Para que tengas contexto</p>
+  <h2>Así anunció Sukasa estas clases</h2>
+  <p class="lede">Recetas para Navidad con las tendencias culinarias 2026, en Quito el 8, 9 y 11 de diciembre. <b>Hoy es la última.</b></p>
+  <div class="today">
+    <div>
+      <p class="tl">Reel de @almacenessukasa</p>
+      <h3>Clases navideñas con el chef Henry Richardson</h3>
+      <p>Mira el anuncio para entender el tono de la temporada y quién es Henry (@henryrichardsonm).</p>
+      <a class="igbtn" href="https://www.instagram.com/reel/Dgdj4W_pBTS/" target="_blank" rel="noopener">Abrir en Instagram</a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <b>THOR Kitchen Ecuador</b> · Dirección de Producción, Pro Motion Sport Marketing<br>
+  Para Martín · viernes 11 de diciembre de 2026 · Clase navideña de Henry Richardson, Sukasa Quito.<br>
+  Al terminar, sube todo el material en bruto (video vertical, video horizontal y fotos, en carpetas separadas) y avisa.
+</footer>
+
+</div>
+
+<script>
+(function(){
+  var KEY="brief-martin-11dic2026", saved={};
+  try{saved=JSON.parse(localStorage.getItem(KEY)||"{}")}catch(e){}
+  function boxes(){return document.querySelectorAll('ul.shots input[type=checkbox]')}
+  boxes().forEach(function(b,i){b.dataset.k="k"+i; if(saved[b.dataset.k]) b.checked=true;
+    b.addEventListener('change',function(){save();count()})});
+  function save(){var o={};boxes().forEach(function(b){if(b.checked)o[b.dataset.k]=1});
+    try{localStorage.setItem(KEY,JSON.stringify(o))}catch(e){}}
+  function count(){document.querySelectorAll('ul.shots').forEach(function(ul){
+    var all=ul.querySelectorAll('input'),done=ul.querySelectorAll('input:checked');
+    var tag=document.querySelector('[data-prog="'+ul.dataset.block+'"]');
+    if(tag){tag.textContent=done.length+"/"+all.length;
+      tag.style.background=(done.length===all.length)?"var(--c)":"";
+      tag.style.color=(done.length===all.length)?"#fff":""}})}
+  count();
+  var r=document.getElementById('reset');
+  if(r) r.addEventListener('click',function(){boxes().forEach(function(b){b.checked=false});save();count()});
+  var links=document.querySelectorAll('nav a'),secs=document.querySelectorAll('section[id]');
+  window.addEventListener('scroll',function(){var y=window.scrollY+120,cur=secs[0].id;
+    secs.forEach(function(s){if(s.offsetTop<=y)cur=s.id});
+    links.forEach(function(a){a.classList.toggle('on',a.getAttribute('href')==='#'+cur)})},{passive:true});
+})();
+</script>
+</body>
+</html>
