@@ -410,18 +410,9 @@ plan = f'''
     <div class="kpi-card primary"><div class="kpi-label">Historias</div><div class="kpi-value">1 de 6</div><div class="kpi-qual">saludo de Navidad</div></div>
   </div>
   <input type="radio" name="tg-ide" id="ri-0" class="tabs-radio" checked>
-  <input type="radio" name="tg-ide" id="ri-1" class="tabs-radio">
-  <div class="ctab-bar">
-    <label class="tab-btn" for="ri-0">Calendario de diciembre</label>
-    <label class="tab-btn" for="ri-1">Fuera del calendario</label>
-  </div>
   <div class="comp-panel" id="panel-ide-cal">
     <div class="ide-change"><strong>Cómo quedó el mes:</strong> la H9 fue la protagonista, como se pidió: salió primero el reel de Nico (9 dic), después la cafetera vieja contra la H9 (16 dic) y cerró el mes con Santa y la H9 en Navidad (24 dic). El horno de pizza tuvo su carrusel de videos el 12 de diciembre. Las fechas y las piezas se ajustaron a las necesidades y a la temporada: el cierre del año lo pone el video recap 2026 de HiHeat, y «Nivel de paz» con la H7 y la H9 pasa a enero.</div>
     <div class="ide-cal">{cal}</div>
-  </div>
-  <div class="comp-panel" id="panel-ide-piezas">
-    <div class="ide-panel-intro">Piezas del mes que no estaban en el calendario del feed de HiHeat.</div>
-    {extra}
   </div>
   <div class="subsection-label" style="margin-top:24px;">Lectura del plan</div>
   <div class="insights-box insights-box-ide"><ul>
