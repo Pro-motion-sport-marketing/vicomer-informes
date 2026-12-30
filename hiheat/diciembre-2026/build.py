@@ -142,7 +142,7 @@ resumen = f'''
     </div>
     <div class="insight-card ic-good">
       <div class="hl-label hl-good">📅 Plan del mes</div>
-      <p style="margin:0;font-size:13px;line-height:1.6;">Del calendario salieron <strong>4 de 6 piezas</strong>, ajustadas a las necesidades y a la temporada del mes: la H9 con Nico, la cafetera vieja contra la H9, el horno de pizza y Santa con la H9 en Navidad. La quinta es el <strong>video recap 2026 de HiHeat</strong>, con lo que la marca hizo este año, y se publica al cierre del año. Queda una pieza pendiente.</p>
+      <p style="margin:0;font-size:13px;line-height:1.6;">Del calendario salieron <strong>4 de 6 piezas</strong>, ajustadas a las necesidades y a la temporada del mes: la H9 con Nico, la cafetera vieja contra la H9, el horno de pizza y Santa con la H9 en Navidad. La quinta es el <strong>video recap 2026</strong>, con lo que HiHeat hizo este año, y se publica al cierre del año desde la cuenta de iGlace en colaboración con HiHeat. Queda una pieza pendiente.</p>
     </div>
   </div>
   <input type="radio" name="tg-week" id="rw-0" class="tabs-radio" checked>
@@ -387,7 +387,7 @@ cal = ''.join([
  calrow('mar', '9 dic', 'Video corto', 'C1 · Cafetera vieja vs. HiHeat', 'Salió el 16 dic como reel · 2.337 vistas, 1.545 de alcance · también en anuncios', 'Publicado', 'ide-chip-go'),
  calrow('vie', '12 dic', 'Reel', 'R2 · La H9 con Nico: el café de Ecuador', 'Salió el 9 dic · 1.988 de alcance y 121 interacciones, la pieza del mes', 'Publicado (antes)', 'ide-chip-go'),
  calrow('mar', '16 dic', 'Carrusel', 'C2 · Carrusel de videos del horno de pizza', 'Salió el 12 dic · 9,35% de engagement · en Facebook no salió (error de Meta)', 'Publicado (antes)', 'ide-chip-go'),
- calrow('—', 'cierre', 'Reel', 'R3 → Video recap 2026 de HiHeat', 'El horno ya tuvo su pieza en el carrusel del 12, así que este espacio pasa al recap con lo que HiHeat hizo este año', 'Por publicar', 'ide-chip-today'),
+ calrow('—', 'cierre', 'Reel', 'R3 → Video recap 2026 de HiHeat', 'El horno ya tuvo su pieza en el carrusel del 12, así que este espacio pasa al recap con lo que HiHeat hizo este año. Lo publica la cuenta de iGlace en colaboración con HiHeat', 'Por publicar', 'ide-chip-today'),
  calrow('lun', '22 dic', 'Carrusel', 'C3 · Espacio libre → Navidad: Santa y la H9', 'Salió el 24 dic · portada con Santa y el video de la H9 con Jovi', 'Publicado', 'ide-chip-go'),
  calrow('—', 'diciembre', 'Historia', 'Historias (6 planeadas)', 'Se registró una: el saludo de Navidad del 24 dic', '1 de 6', 'ide-chip-hold'),
 ])
@@ -405,7 +405,7 @@ plan = f'''
   <div class="kpi-grid kpi-grid-5" style="margin-bottom:26px;">
     <div class="kpi-card primary"><div class="kpi-label">Planeadas</div><div class="kpi-value">6</div><div class="kpi-qual">3 reels, 1 video corto, 2 carruseles</div></div>
     <div class="kpi-card primary"><div class="kpi-label">Publicadas</div><div class="kpi-value">4</div><div class="kpi-qual">ajustadas a la temporada</div></div>
-    <div class="kpi-card primary"><div class="kpi-label">Por publicar</div><div class="kpi-value">1</div><div class="kpi-qual">video recap 2026 de HiHeat</div></div>
+    <div class="kpi-card primary"><div class="kpi-label">Por publicar</div><div class="kpi-value">1</div><div class="kpi-qual">recap 2026, en colaboración desde iGlace</div></div>
     <div class="kpi-card primary"><div class="kpi-label">Pendiente</div><div class="kpi-value">1</div><div class="kpi-qual">«Nivel de paz» H7 y H9, para enero</div></div>
     <div class="kpi-card primary"><div class="kpi-label">Historias</div><div class="kpi-value">1 de 6</div><div class="kpi-qual">saludo de Navidad</div></div>
   </div>
