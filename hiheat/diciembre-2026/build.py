@@ -138,7 +138,7 @@ resumen = f'''
   <div class="insight-cards" style="grid-template-columns:repeat(2,1fr);">
     <div class="insight-card ic-good">
       <div class="hl-label hl-good">✓ Lo que funciona</div>
-      <p style="margin:0;font-size:13px;line-height:1.6;">El alcance de los posts casi se duplicó: <strong>4.334 personas</strong> (+92%) y 6.649 vistas (+85%). El reel de la H9 con Nico fue la pieza del mes (1.988 de alcance, 121 interacciones). La cuenta sumó <strong>+180 seguidores</strong>, su mejor mes, y la pauta trajo <strong>2.096 conversaciones a $0,33</strong>.</p>
+      <p style="margin:0;font-size:13px;line-height:1.6;">El alcance de los posts casi se duplicó: <strong>4.334 personas</strong> (+92%) y 6.649 vistas (+85%). El reel de la H9 con Nico fue la pieza del mes (1.988 de alcance, 121 interacciones). La cuenta sumó <strong>+180 seguidores</strong>, su mejor mes, y la pauta trajo <strong>2.096 conversaciones a $0,33</strong>. Según el CRM, el canal digital cerró <strong>5 ventas por $3.580 sin IVA</strong>: 5,18 veces lo invertido en pauta.</p>
     </div>
     <div class="insight-card ic-improve">
       <div class="hl-label hl-improve">⚠ A mejorar</div>
@@ -296,6 +296,54 @@ ads = f'''
 </section>
 '''
 
+# ---- Ventas (CRM del canal digital) contra pauta ----
+# CRM: hoja «VICOMER_CRM_Canal_Digital» (registro de ventas del canal digital), leída el 30 dic 2026.
+# Venta neta = total con IVA / 1,15. Pauta: conjuntos de HiHeat en Meta Ads por mes (diciembre = tabla de Publicidad).
+MESES = [  # mes, inversión pauta, ventas (pedidos), unidades por producto, total facturado con IVA
+ ('Junio', 402.55, 7, 'Horno HIO16 ×5 · H9 ×2 · H7 ×1', 5792),
+ ('Julio', 616.89, 7, 'Horno HIO16 ×4 · H7 ×3', 4743),
+ ('Agosto', 701.26, 10, 'Horno HIO16 ×6 · H9 ×3 · S7 ×1', 6937),
+ ('Septiembre', 785.48, 8, 'Horno HIO16 ×3 · H7 ×2 · H9 ×2 · S7 ×1', 6103),
+ ('Octubre', 797.04, 3, 'H9 ×2 · H7 ×2', 3896),
+ ('Noviembre', 787.54, 1, 'H7 ×1', 849),
+ ('Diciembre', round(tsp, 2), 5, 'H9 ×2 · S7 ×2 · H7 ×1', 4117),
+]
+def roas_s(x): return f'{x:.2f}'.replace('.', ',') + ' veces'
+vrows = ''
+for m, s, nv, prod, fac in MESES:
+    net = fac / 1.15
+    cls = ' style="background:rgba(245,168,216,.18);font-weight:600;"' if m == 'Diciembre' else ''
+    vrows += f'<tr{cls}><td>{m}</td><td>{usd(s)}</td><td>{nv}</td><td style="text-align:left;">{prod}</td><td>{usd(net)}</td><td>{roas_s(net/s)}</td><td>{usd(s/nv)}</td><td>{pc(s/net*100,1)}</td></tr>'
+T_s = sum(x[1] for x in MESES); T_n = sum(x[2] for x in MESES); T_net = sum(x[4] for x in MESES) / 1.15
+vrows += f'<tr style="font-weight:700;"><td>Total</td><td>{usd(T_s)}</td><td>{T_n}</td><td></td><td>{usd(T_net)}</td><td>{roas_s(T_net/T_s)}</td><td>{usd(T_s/T_n)}</td><td>{pc(T_s/T_net*100,1)}</td></tr>'
+D_net = 4117 / 1.15; D_s = round(tsp, 2)
+def roi_row(mg):
+    g = D_net * mg; r = (g - D_s) / D_s * 100
+    gs = T_net * mg; rs = (gs - T_s) / T_s * 100
+    return f'<tr><td>{int(mg*100)}%</td><td>{usd(g - D_s)}</td><td>{pc(r,0)}</td><td>{usd(gs - T_s)}</td><td>{pc(rs,0)}</td></tr>'
+roi_tab = ''.join(roi_row(m) for m in (0.25, 0.35, 0.45))
+ventas = f'''
+<section class="section-block" id="ventas">
+  <div class="section-title">Ventas y retorno del canal digital</div>
+  <div class="section-sub">Ventas registradas en el CRM del canal digital contra la inversión en pauta de HiHeat</div>
+  <div style="font-size:12px;color:var(--faint);margin:-14px 0 18px;line-height:1.5;max-width:700px;">El CRM es la hoja donde el equipo de ventas registra cada venta que entra por WhatsApp o Instagram. Aquí se toma la venta sin IVA, porque el IVA no es ingreso de ViCOMER. El CRM no anota de qué anuncio o publicación llegó cada cliente, así que el retorno se calcula sobre todas las ventas del canal digital, que llegan por la pauta y por el contenido orgánico juntos.</div>
+  <div class="kpi-grid kpi-grid-5" style="margin-bottom:22px;">{kpi('Ventas en diciembre', '5', qual='5 cafeteras')}{kpi('Venta sin IVA', usd(D_net), qual=usd(4117) + ' con IVA')}{kpi('Retorno de la pauta', roas_s(D_net/D_s), qual='venta por cada $1 invertido')}{kpi('Pauta por venta', usd(D_s/5), qual='inversión ÷ ventas')}{kpi('Chats por venta', n(round(tres/5)), qual=f'{n(tres)} conversaciones, 5 ventas')}</div>
+  <div class="table-wrap"><table class="comp-table"><thead><tr><th>Mes</th><th>Pauta HiHeat</th><th>Ventas</th><th style="text-align:left;">Qué se vendió</th><th>Venta sin IVA</th><th>Retorno</th><th>Pauta por venta</th><th>Pauta / venta</th></tr></thead><tbody>{vrows}</tbody></table></div>
+  <div class="aud-note">El CRM empezó a usarse el 11 de junio. La pauta de cada mes suma los conjuntos de HiHeat en Meta Ads, incluido HIHEAT CAFÉ de la campaña que se comparte con iGlace; no incluye el reel «Best Season» de las dos marcas ni el fee de la agencia o la producción.</div>
+  <div class="subsection-label" style="margin-top:20px;">¿Cuánto deja la pauta? Depende del margen</div>
+  <div style="font-size:12.5px;color:var(--muted);margin:0 0 10px;line-height:1.6;max-width:700px;">El retorno de arriba compara ventas con pauta. Para saber cuánto gana ViCOMER hay que restar lo que le cuesta cada cafetera, un dato que no tenemos. Esta tabla muestra el resultado con tres márgenes posibles: <strong>la pauta se paga sola con cualquier margen bruto mayor a {pc(D_s/D_net*100,0)}</strong> en diciembre ({pc(T_s/T_net*100,0)} en todo el semestre).</div>
+  <div class="table-wrap"><table class="comp-table"><thead><tr><th>Si el margen bruto fuera</th><th>Ganancia después de pauta · dic</th><th>Retorno real · dic</th><th>Ganancia después de pauta · jun–dic</th><th>Retorno real · jun–dic</th></tr></thead><tbody>{roi_tab}</tbody></table></div>
+  <div class="subsection-label" style="margin-top:20px;">Insights</div>
+  <div class="insights-box insights-box-ads"><ul>
+    <li><strong>Diciembre recuperó el retorno:</strong> 5 ventas y {usd(D_net)} sin IVA contra {usd(D_s)} de pauta, es decir <strong>{roas_s(D_net/D_s)}</strong> lo invertido. En noviembre hubo una sola venta y la pauta costó más de lo que se vendió (0,94 veces).</li>
+    <li><strong>El cuello de botella está después del chat:</strong> la pauta trajo {n(tres)} conversaciones y se cerraron 5 ventas, una por cada {n(round(tres/5))} chats. El costo por conversación bajó a $0,33, pero el chat barato no sirve si no se cierra: hay que revisar con ventas qué preguntan los clientes, cuánto tardan en recibir respuesta y en qué punto se caen.</li>
+    <li><strong>El horno HIO16 dejó de venderse cuando dejó de anunciarse:</strong> entre junio y septiembre se vendieron 18 hornos mientras corrían sus anuncios de mensajes (unos $1.160 de pauta, cerca de $64 por horno). Esos anuncios se apagaron en septiembre y desde octubre no hay ni una venta del horno. Es el producto que mejor respondió a la pauta en el semestre.</li>
+    <li><strong>Las cafeteras se venden en diciembre:</strong> las 5 ventas del mes fueron cafeteras (2 H9, 2 S7 y 1 H7), 3 de ellas entre el 22 y el 28 de diciembre. La H9 cierra con el ticket más alto ($1.099).</li>
+    <li><strong>En el semestre:</strong> {usd(T_s)} de pauta y {T_n} ventas por {usd(T_net)} sin IVA, un retorno de <strong>{roas_s(T_net/T_s)}</strong>. La pauta equivale al {pc(T_s/T_net*100,0)} de lo vendido.</li>
+  </ul></div>
+</section>
+'''
+
 def rec(badges, title, chip, body, idea=None):
     b = ''.join(f'<span class="platform-badge badge-{x}">{"Instagram" if x=="ig" else "Facebook"}</span>' for x in badges)
     i = f'<div class="rec-idea"><strong>Idea:</strong> {idea}</div>' if idea else ''
@@ -305,6 +353,12 @@ recos = f'''
 <section class="section-block" id="recos">
   <div class="section-title">Recomendaciones</div>
   <div class="section-sub">Basado en tus datos de HiHeat · {PERIOD}</div>
+  {rec(['ig','fb'], 'Vuelve a anunciar el horno HIO16', '18 hornos vendidos jun–sep; 0 desde que se apagó su anuncio',
+       'El horno fue el producto que mejor respondió a la pauta: unos $64 de anuncios por cada horno vendido. Sus anuncios de mensajes se apagaron en septiembre y las ventas del horno pararon con ellos. Enero y febrero son meses de playa, terraza y reuniones, buen momento para volver.',
+       'Reactivar en enero un conjunto solo para el horno, con el carrusel de videos de la pizza del 12 de diciembre (9,35% de engagement) como anuncio y $3 diarios para empezar.')}
+  {rec(['ig','fb'], 'Anota en el CRM de dónde llegó cada venta', '1 venta por cada 419 chats',
+       'Hoy el CRM dice si la venta entró por WhatsApp o Instagram, pero no qué anuncio o publicación trajo al cliente ni cuántos chats quedaron sin cerrar. Sin ese dato no se puede saber qué anuncio vende de verdad, solo cuál trae chats baratos.',
+       'Agregar al CRM dos columnas: «Llegó por» (el anuncio o post, que se ve en el primer mensaje del chat) y «Estado» de cada chat (preguntó precio, cotizado, compró, no respondió). Con un mes de datos se puede pasar presupuesto al anuncio que más vende.')}
   {rec(['ig'], 'Repite la fórmula del reel de Nico: un dato del país que sorprende', '1.988 de alcance, 121 interacciones, 21 compartidos',
        'El reel que más lejos llegó no explicó funciones: contó algo que el público no sabía de su propio país y la H9 apareció como la respuesta. Eso es lo que la gente comparte. Los reels que solo describen la máquina se quedan en la mitad de ese alcance.',
        'Para enero, otro reel con Nico o con un barista y un dato propio: cuánto gasta al año una familia en café de cafetería, o cuántos días dura el aroma de un grano ya molido. Mismo cierre «Comenta CAFÉ H9».')}
@@ -390,6 +444,7 @@ creditos = '''
 
 head = OCT[:OCT.index('<header class="report-header">')]
 head = head.replace('Ideación noviembre', 'Plan de diciembre')
+head = head.replace('<a class="nav-item" href="#recos">', '<a class="nav-item" href="#ventas">Ventas y retorno</a>\n<a class="nav-item" href="#recos">', 1)
 header = '''<header class="report-header">
   <div class="report-brand">Marca: HiHeat</div>
   <h1 class="report-title">Informe de redes sociales · Diciembre</h1>
@@ -397,7 +452,7 @@ header = '''<header class="report-header">
 </header>
 '''
 tail = OCT[OCT.index('</div></div>\n\n<script>'):]
-out = head + header + resumen + posts_sec + aud + ads + recos + plan + creditos + '\n\n' + tail
+out = head + header + resumen + posts_sec + aud + ads + ventas + recos + plan + creditos + '\n\n' + tail
 out = re.sub(r'<title>.*?</title>', '<title>HiHeat — Informe de diciembre 2026</title>', out, count=1)
 open(os.path.join(HERE, 'index.html'), 'w', encoding='utf-8').write(out)
 print('ok', len(out))
