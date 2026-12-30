@@ -140,9 +140,9 @@ resumen = f'''
       <div class="hl-label hl-good">✓ Lo que funciona</div>
       <p style="margin:0;font-size:13px;line-height:1.6;">El alcance de los posts casi se duplicó: <strong>4.334 personas</strong> (+92%) y 6.649 vistas (+85%). El reel de la H9 con Nico fue la pieza del mes (1.988 de alcance, 121 interacciones). La cuenta sumó <strong>+180 seguidores</strong>, su mejor mes, y la pauta trajo <strong>2.096 conversaciones a $0,33</strong>. Según el CRM, el canal digital cerró <strong>5 ventas por $3.580 sin IVA</strong>: 5,18 veces lo invertido en pauta.</p>
     </div>
-    <div class="insight-card ic-improve">
-      <div class="hl-label hl-improve">⚠ A mejorar</div>
-      <p style="margin:0;font-size:13px;line-height:1.6;">Del plan salieron 4 de 6 piezas: no se publicaron «Nivel de paz» con la H7 y la H9 ni el reel del horno, y solo se registró <strong>1 de las 6 historias</strong>. Los comentarios bajaron de 23 a 10: las piezas llegaron a más gente, pero conversaron menos.</p>
+    <div class="insight-card ic-good">
+      <div class="hl-label hl-good">📅 Plan del mes</div>
+      <p style="margin:0;font-size:13px;line-height:1.6;">Del calendario salieron <strong>4 de 6 piezas</strong>, ajustadas a las necesidades y a la temporada del mes: la H9 con Nico, la cafetera vieja contra la H9, el horno de pizza y Santa con la H9 en Navidad. La quinta es el <strong>video recap 2026 de HiHeat</strong>, con lo que la marca hizo este año, y se publica al cierre del año. Queda una pieza pendiente.</p>
     </div>
   </div>
   <input type="radio" name="tg-week" id="rw-0" class="tabs-radio" checked>
@@ -383,18 +383,17 @@ def calrow(day, dd, fmt, piece, sub, chip, chipcls):
     return f'<div class="ide-cal-row"><div class="ide-date"><small>{day}</small>{dd}</div><div><span class="ide-fmt ide-fmt-{f}">{fmt}</span></div><div class="ide-piece">{piece}<small>{sub}</small></div><div class="ide-role">&nbsp;</div><span class="ide-chip {chipcls}">{chip}</span></div>'
 cal = ''.join([
  calrow('lun', '1 dic', 'Reel', '«Nivel de paz» con la S7 (cierre de noviembre)', 'Salió el 1 dic · 306 de alcance · en Facebook, 339 vistas, la mejor del mes ahí', 'Publicado', 'ide-chip-go'),
- calrow('vie', '5 dic', 'Reel', 'R1 · «Nivel de paz» con la H7 y la H9', 'No se publicó en el feed: el reel de Nico se adelantó al 9 dic y tomó su lugar como reel de la H9', 'No salió', 'ide-chip-off'),
+ calrow('vie', '5 dic', 'Reel', 'R1 · «Nivel de paz» con la H7 y la H9', 'Se movió por la temporada: el reel de Nico se adelantó al 9 dic como reel de la H9. Ya está grabado y queda para enero', 'Pendiente', 'ide-chip-hold'),
  calrow('mar', '9 dic', 'Video corto', 'C1 · Cafetera vieja vs. HiHeat', 'Salió el 16 dic como reel · 2.337 vistas, 1.545 de alcance · también en anuncios', 'Publicado', 'ide-chip-go'),
  calrow('vie', '12 dic', 'Reel', 'R2 · La H9 con Nico: el café de Ecuador', 'Salió el 9 dic · 1.988 de alcance y 121 interacciones, la pieza del mes', 'Publicado (antes)', 'ide-chip-go'),
  calrow('mar', '16 dic', 'Carrusel', 'C2 · Carrusel de videos del horno de pizza', 'Salió el 12 dic · 9,35% de engagement · en Facebook no salió (error de Meta)', 'Publicado (antes)', 'ide-chip-go'),
- calrow('vie', '19 dic', 'Reel', 'R3 · El horno de pizza, sin palabras', 'No se publicó: el horno ya tuvo su pieza en el carrusel del 12', 'No salió', 'ide-chip-off'),
+ calrow('—', 'cierre', 'Reel', 'R3 → Video recap 2026 de HiHeat', 'El horno ya tuvo su pieza en el carrusel del 12, así que este espacio pasa al recap con lo que HiHeat hizo este año', 'Por publicar', 'ide-chip-today'),
  calrow('lun', '22 dic', 'Carrusel', 'C3 · Espacio libre → Navidad: Santa y la H9', 'Salió el 24 dic · portada con Santa y el video de la H9 con Jovi', 'Publicado', 'ide-chip-go'),
  calrow('—', 'diciembre', 'Historia', 'Historias (6 planeadas)', 'Se registró una: el saludo de Navidad del 24 dic', '1 de 6', 'ide-chip-hold'),
 ])
 EXTRA = [
  ('Reel «Best Season is here» · iGlace × HiHeat', 'Colaboración', 'Publicado el 10 dic en la cuenta de iGlace, con las dos marcas juntas, y en pauta del 11 al 15 dic.'),
  ('Anuncio de Jovi en Navidad · iGlace × HiHeat', 'Solo pauta', 'El video de Jovi con el horno, la H9 y la IG18 corrió como anuncio desde el 15 dic, sin publicarse en el feed. 39 conversaciones.'),
- ('Video recap 2026 · iGlace × HiHeat', 'En producción', 'Guion listo para grabar con la voz de Daniel: el año de las dos marcas, juntas y por separado, con agradecimiento a clientes y aliados. Para publicar en colaboración al cierre del año.'),
 ]
 extra = ''.join(f'<div class="rec-card"><div class="ide-card-top"><span class="ide-card-title">{t}</span><span class="ide-chip ide-chip-go">{c}</span></div><div class="ide-block"><p>{b}</p></div></div>' for t, c, b in EXTRA)
 
@@ -405,10 +404,10 @@ plan = f'''
   <div class="section-sub">Cómo se cumplió el calendario de diciembre que se propuso en el informe de noviembre.</div>
   <div class="kpi-grid kpi-grid-5" style="margin-bottom:26px;">
     <div class="kpi-card primary"><div class="kpi-label">Planeadas</div><div class="kpi-value">6</div><div class="kpi-qual">3 reels, 1 video corto, 2 carruseles</div></div>
-    <div class="kpi-card primary"><div class="kpi-label">Publicadas</div><div class="kpi-value">4</div><div class="kpi-qual">2 salieron antes de su fecha</div></div>
-    <div class="kpi-card primary"><div class="kpi-label">No salieron</div><div class="kpi-value">2</div><div class="kpi-qual">«Nivel de paz» H7/H9 y el horno</div></div>
+    <div class="kpi-card primary"><div class="kpi-label">Publicadas</div><div class="kpi-value">4</div><div class="kpi-qual">ajustadas a la temporada</div></div>
+    <div class="kpi-card primary"><div class="kpi-label">Por publicar</div><div class="kpi-value">1</div><div class="kpi-qual">video recap 2026 de HiHeat</div></div>
+    <div class="kpi-card primary"><div class="kpi-label">Pendiente</div><div class="kpi-value">1</div><div class="kpi-qual">«Nivel de paz» H7 y H9, para enero</div></div>
     <div class="kpi-card primary"><div class="kpi-label">Historias</div><div class="kpi-value">1 de 6</div><div class="kpi-qual">saludo de Navidad</div></div>
-    <div class="kpi-card primary"><div class="kpi-label">Con las dos marcas</div><div class="kpi-value">3</div><div class="kpi-qual">reel, anuncio y recap</div></div>
   </div>
   <input type="radio" name="tg-ide" id="ri-0" class="tabs-radio" checked>
   <input type="radio" name="tg-ide" id="ri-1" class="tabs-radio">
@@ -417,7 +416,7 @@ plan = f'''
     <label class="tab-btn" for="ri-1">Fuera del calendario</label>
   </div>
   <div class="comp-panel" id="panel-ide-cal">
-    <div class="ide-change"><strong>Cómo quedó el mes:</strong> la H9 fue la protagonista, como se pidió: salió primero el reel de Nico (9 dic), después la cafetera vieja contra la H9 (16 dic) y cerró el mes con Santa y la H9 en Navidad (24 dic). El horno de pizza tuvo su carrusel de videos el 12 de diciembre. Quedaron sin publicar «Nivel de paz» con la H7 y la H9 y el reel del horno sin palabras, y de las historias solo salió el saludo de Navidad.</div>
+    <div class="ide-change"><strong>Cómo quedó el mes:</strong> la H9 fue la protagonista, como se pidió: salió primero el reel de Nico (9 dic), después la cafetera vieja contra la H9 (16 dic) y cerró el mes con Santa y la H9 en Navidad (24 dic). El horno de pizza tuvo su carrusel de videos el 12 de diciembre. Las fechas y las piezas se ajustaron a las necesidades y a la temporada: el cierre del año lo pone el video recap 2026 de HiHeat, y «Nivel de paz» con la H7 y la H9 pasa a enero.</div>
     <div class="ide-cal">{cal}</div>
   </div>
   <div class="comp-panel" id="panel-ide-piezas">
@@ -428,7 +427,7 @@ plan = f'''
   <div class="insights-box insights-box-ide"><ul>
     <li><strong>Lo que salió funcionó mejor que noviembre:</strong> con el mismo número de piezas, el alcance casi se duplicó y la cuenta sumó 180 seguidores.</li>
     <li><strong>El contenido y la pauta fueron juntos:</strong> el reel de Nico y el de la cafetera vieja entraron a los anuncios de la H9 a los pocos días de publicarse.</li>
-    <li><strong>Lo pendiente para enero:</strong> «Nivel de paz» con la H7 y la H9 y el reel del horno sin palabras ya están grabados; pueden abrir el calendario de enero sin producir de nuevo.</li>
+    <li><strong>Lo pendiente para enero:</strong> «Nivel de paz» con la H7 y la H9 ya está grabado y puede abrir el calendario de enero sin producir de nuevo.</li>
   </ul></div>
 </section>
 '''
